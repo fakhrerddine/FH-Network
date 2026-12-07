@@ -1,0 +1,527 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FH Network | Master Dashboard V2.0</title>
+<style>
+:root{
+  --bg:#07111f;--panel:#101f33;--panel2:#142943;--gold:#d8b45c;
+  --gold2:#f1d58a;--text:#edf3fa;--muted:#9aacc1;--line:#29405b;
+  --green:#55c49a;--red:#e47c7c;--blue:#70a9e8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 26px;background:#0b192b;border-bottom:1px solid var(--line)}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand h1{margin:0;color:var(--gold2);font-size:25px;letter-spacing:1px}
+.brand p{margin:7px 0 0;color:var(--muted);font-size:13px}
+.status{padding:9px 13px;border:1px solid #765f31;border-radius:20px;color:var(--gold2);font-size:12px}
+.layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 90px)}
+nav{padding:18px 12px;background:#0b192b;border-right:1px solid var(--line)}
+nav button{display:block;width:100%;padding:12px;margin:4px 0;border:0;border-radius:8px;background:transparent;color:#c8d4e3;text-align:left;cursor:pointer;font-size:14px}
+nav button:hover,nav button.active{background:#1b3049;color:var(--gold2)}
+main{padding:25px;min-width:0}
+.page{display:none}.page.active{display:block}
+h2{margin:0 0 8px;color:var(--gold2);font-size:23px}
+.sub{color:var(--muted);margin:0 0 22px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--gold2)}
+.big{font-size:27px;font-weight:bold}
+.small{font-size:12px;color:var(--muted);margin-top:7px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:15px 0}
+.section h3{margin:0 0 14px;color:var(--gold2)}
+button,.btn{cursor:pointer}
+.action{background:#243d5b;color:white;border:1px solid #3a5878;border-radius:7px;padding:10px 13px;margin:4px 3px 4px 0}
+.action.primary{background:#80652e;border-color:var(--gold);color:white}
+.action:hover{filter:brightness(1.15)}
+input,textarea,select{width:100%;background:#091729;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:11px;margin:6px 0 12px;font:inherit}
+textarea{min-height:85px;resize:vertical}
+label{font-size:12px;color:var(--muted)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--gold2)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#243b54;color:#bcd5f1;font-size:11px}
+.tag.good{color:var(--green);background:#15372f}
+.tag.warn{color:var(--gold2);background:#3c321d}
+.tag.off{color:#f0a0a0;background:#402525}
+.module{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.module a{color:var(--gold2);text-decoration:none;border:1px solid #66542f;border-radius:7px;padding:8px 11px;font-size:12px}
+.module a:hover{background:#3b321f}
+.notice{border-left:3px solid var(--gold);padding:12px;background:#17283d;color:#c8d4e3;font-size:13px;line-height:1.6}
+footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}
+ nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+ nav button{white-space:nowrap;width:auto}
+ main{padding:15px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <div>
+   <h1>✦ FH NETWORK</h1>
+   <p>MASTER CONTROL DASHBOARD · VERSION 2.0</p>
+  </div>
+  <div class="status">LOCAL DASHBOARD · CLOUD NOT CONNECTED</div>
+ </div>
+</header>
+
+<div class="layout">
+<nav id="navigation">
+ <button class="active" data-page="overview">⌂ Overview</button>
+ <button data-page="server">▣ Mother Server</button>
+ <button data-page="intelligence">✧ Intelligence Center</button>
+ <button data-page="data">▤ Data Management</button>
+ <button data-page="storage">▣ Storage Center</button>
+ <button data-page="memory">◈ Memory Center</button>
+ <button data-page="security">⬡ Security Center</button>
+ <button data-page="network">⌘ Network Center</button>
+ <button data-page="operations">⚙ Operations</button>
+ <button data-page="modules">▦ All Modules</button>
+ <button data-page="approvals">✓ Approval Center</button>
+ <button data-page="reports">▧ Reports & Logs</button>
+ <button data-page="settings">⚙ Settings</button>
+</nav>
+
+<main>
+<section class="page active" id="overview">
+ <h2>Master Overview</h2>
+ <p class="sub">Central dashboard for the FH Network project.</p>
+ <div class="grid">
+  <div class="card"><h3>Registered Tasks</h3><div class="big" id="statTasks">0</div><div class="small">Tasks saved in this browser</div></div>
+  <div class="card"><h3>Data Records</h3><div class="big" id="statData">0</div><div class="small">Metadata records</div></div>
+  <div class="card"><h3>Memory Records</h3><div class="big" id="statMemory">0</div><div class="small">Local memory entries</div></div>
+  <div class="card"><h3>Pending Approvals</h3><div class="big" id="statApprovals">0</div><div class="small">Awaiting your decision</div></div>
+ </div>
+ <div class="section">
+  <h3>System Connection Status</h3>
+  <div class="grid">
+   <div><span class="tag warn">NOT CONNECTED</span><p class="small">Cloud server / API</p></div>
+   <div><span class="tag warn">NOT CONNECTED</span><p class="small">FH Local Agent</p></div>
+   <div><span class="tag good">AVAILABLE</span><p class="small">Browser dashboard</p></div>
+   <div><span class="tag warn">NOT CONFIGURED</span><p class="small">Cloud database</p></div>
+  </div>
+  <div class="notice">This dashboard currently stores its records in this browser. It does not yet control your computer, move files, scan for malware, or connect to a remote server.</div>
+ </div>
+ <div class="section">
+  <h3>Quick Actions</h3>
+  <button class="action primary" onclick="showPage('operations')">Create Task</button>
+  <button class="action" onclick="showPage('approvals')">Review Approvals</button>
+  <button class="action" onclick="exportBackup()">Export Backup</button>
+  <button class="action" onclick="showPage('modules')">Open Modules</button>
+ </div>
+</section>
+
+<section class="page" id="server">
+ <h2>FH Mother Server</h2><p class="sub">Main server module and system coordination.</p>
+ <div class="section">
+  <div class="module"><div><h3>Mother Server Module</h3><p class="small">Existing local HTML module.</p></div><a href="../FH Main Server/FH Mother Server/FH Mother Server.html" target="_blank" rel="noopener">Open Module ↗</a></div>
+ </div>
+ <div class="section">
+  <h3>Server Readiness</h3>
+  <p><span class="tag warn">Cloud backend not configured</span></p>
+  <p class="small">The server interface is available locally. A hosted backend must be built and deployed before remote control or shared data can work.</p>
+ </div>
+</section>
+
+<section class="page" id="intelligence">
+ <h2>Intelligence Center</h2><p class="sub">Analysis tools and decision support.</p>
+ <div class="section">
+  <div class="module"><div><h3>FH Auto Analysis</h3><p class="small">Existing analysis interface.</p></div><a href="../FH Main Server/FH Mother Server/FH Auto Analysis/FH Auto Analysis.html" target="_blank" rel="noopener">Open Module ↗</a></div>
+ </div>
+ <div class="section">
+  <h3>Analysis Notes</h3>
+  <label>New analysis note</label><textarea id="analysisNote" placeholder="Write an analysis note..."></textarea>
+  <button class="action primary" onclick="addNote('analysis')">Save Note</button>
+  <div id="analysisList"></div>
+ </div>
+</section>
+
+<section class="page" id="data">
+ <h2>Data Management</h2><p class="sub">Register and organize file information.</p>
+ <div class="section">
+  <div class="module"><div><h3>FH Data Management Engine</h3><p class="small">Existing local module.</p></div><a href="../FH Main Server/FH Data Management Engine/FH Data Management Engine.html" target="_blank" rel="noopener">Open Module ↗</a></div>
+ </div>
+ <div class="section">
+  <h3>Register Data Record</h3>
+  <div class="row">
+   <div><label>Record name</label><input id="dataName" placeholder="File or record name"></div>
+   <div><label>Category</label><input id="dataCategory" placeholder="Documents, images..."></div>
+  </div>
+  <label>Notes</label><textarea id="dataNotes" placeholder="Description or location (optional)"></textarea>
+  <button class="action primary" onclick="addData()">Save Record</button>
+  <div id="dataList"></div>
+ </div>
+</section>
+
+<section class="page" id="storage">
+ <h2>Storage Center</h2><p class="sub">Storage planning and backup records.</p>
+ <div class="section">
+  <h3>Backup Planning</h3>
+  <div class="notice">Backup planning records do not copy files. Use a separate verified backup process to protect your real files.</div>
+  <label>Backup description</label><input id="backupName" placeholder="Example: Weekly documents backup">
+  <label>Storage destination</label><input id="backupDestination" placeholder="Example: External drive">
+  <button class="action primary" onclick="addBackup()">Save Backup Plan</button>
+  <div id="backupList"></div>
+ </div>
+</section>
+
+<section class="page" id="memory">
+ <h2>Memory Center</h2><p class="sub">Local notes and project knowledge.</p>
+ <div class="section">
+  <div class="module"><div><h3>FH Memory System</h3><p class="small">Existing memory module in Main Server.</p></div><a href="../FH Main Server/FH Memory System/FH Memory System.html" target="_blank" rel="noopener">Open Module ↗</a></div>
+ </div>
+ <div class="section">
+  <h3>New Memory Record</h3>
+  <label>Memory title</label><input id="memoryTitle" placeholder="Title">
+  <label>Content</label><textarea id="memoryContent" placeholder="Write information to keep in this browser..."></textarea>
+  <div class="row">
+   <div><label>Memory type</label><select id="memoryType"><option>Temporary</option><option>Permanent</option></select></div>
+   <div><label>Category</label><input id="memoryCategory" placeholder="Project, idea, reference..."></div>
+  </div>
+  <button class="action primary" onclick="addMemory()">Save Memory</button>
+  <div id="memoryList"></div>
+ </div>
+</section>
+
+<section class="page" id="security">
+ <h2>Security Center</h2><p class="sub">Security policy, event notes and safe operation.</p>
+ <div class="section">
+  <div class="module"><div><h3>FH Security Module</h3><p class="small">Existing local security interface.</p></div><a href="../FH Security/FH SECURITY.HTML" target="_blank" rel="noopener">Open Module ↗</a></div>
+ </div>
+ <div class="section">
+  <h3>Security Status</h3>
+  <p><span class="tag warn">Protection scan not connected</span></p>
+  <p class="small">This dashboard is not antivirus software and does not inspect your computer or network.</p>
+  <label>Security event / observation</label><textarea id="securityNote" placeholder="Describe an event or observation..."></textarea>
+  <button class="action primary" onclick="addNote('security')">Save Event</button>
+  <div id="securityList"></div>
+ </div>
+</section>
+
+<section class="page" id="network">
+ <h2>Network Center</h2><p class="sub">Connection planning and network module links.</p>
+ <div class="section">
+  <div class="module"><div><h3>FH Dispatch Engine</h3><p class="small">Existing local module.</p></div><a href="../FH Main Server/FH Dispatch Engine/FH Dispatch Engine.html" target="_blank" rel="noopener">Open Module ↗</a></div>
+ </div>
+ <div class="section">
+  <div class="module"><div><h3>FH Core Engines</h3><p class="small">Existing local module.</p></div><a href="../FH Main Server/FH Core Engines/FH Core Engines.html" target="_blank" rel="noopener">Open Module ↗</a></div>
+ </div>
+ <div class="section">
+  <h3>Network Notes</h3>
+  <label>Connection or network note</label><textarea id="networkNote" placeholder="Add a network note..."></textarea>
+  <button class="action primary" onclick="addNote('network')">Save Note</button>
+  <div id="networkList"></div>
+ </div>
+</section>
+
+<section class="page" id="operations">
+ <h2>Operations Center</h2><p class="sub">Task planning and human-reviewed actions.</p>
+ <div class="section">
+  <h3>Create Task</h3>
+  <label>Task title</label><input id="taskTitle" placeholder="Task name">
+  <label>Description</label><textarea id="taskDescription" placeholder="What needs to be done?"></textarea>
+  <div class="row">
+   <div><label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Low</option></select></div>
+   <div><label>Task status</label><select id="taskStatus"><option>Planned</option><option>In Progress</option><option>Completed</option></select></div>
+  </div>
+  <button class="action primary" onclick="addTask()">Add Task</button>
+  <div id="taskList"></div>
+ </div>
+ <div class="section">
+  <h3>Workflow Safety</h3>
+  <div class="notice">Sensitive actions must be reviewed and approved by the user. No file deletion, file movement, remote access, or system changes are performed by this dashboard.</div>
+ </div>
+</section>
+
+<section class="page" id="modules">
+ <h2>All Modules</h2><p class="sub">Available local modules and future components.</p>
+ <div id="moduleList"></div>
+</section>
+
+<section class="page" id="approvals">
+ <h2>Approval Center</h2><p class="sub">Review proposals before any future sensitive operation.</p>
+ <div class="section">
+  <h3>Create Proposal</h3>
+  <label>Proposal title</label><input id="proposalTitle" placeholder="Action requiring approval">
+  <label>Details</label><textarea id="proposalDetails" placeholder="Explain the proposed action..."></textarea>
+  <button class="action primary" onclick="addProposal()">Submit for Review</button>
+ </div>
+ <div class="section"><h3>Proposal Register</h3><div id="approvalList"></div></div>
+</section>
+
+<section class="page" id="reports">
+ <h2>Reports & Logs</h2><p class="sub">Dashboard activity and exportable records.</p>
+ <div class="section">
+  <h3>Activity Log</h3>
+  <button class="action" onclick="renderLogs()">Refresh</button>
+  <button class="action primary" onclick="exportBackup()">Export JSON Backup</button>
+  <div id="logList"></div>
+ </div>
+</section>
+
+<section class="page" id="settings">
+ <h2>Settings</h2><p class="sub">Dashboard preferences and data management.</p>
+ <div class="section">
+  <h3>Project Information</h3>
+  <p>Project: FH Network</p>
+  <p>Dashboard: Version 2.0</p>
+  <p>Storage: Browser Local Storage</p>
+  <p>Backend: Not configured</p>
+  <p>Local Agent: Not connected</p>
+ </div>
+ <div class="section">
+  <h3>Import Existing Backup</h3>
+  <p class="small">Choose a JSON backup previously exported from this dashboard.</p>
+  <input type="file" id="importFile" accept=".json,application/json">
+  <button class="action primary" onclick="importBackup()">Import Backup</button>
+ </div>
+ <div class="section">
+  <h3>Data Reset</h3>
+  <div class="notice">Reset permanently clears this dashboard's locally saved records in this browser. Export a backup first if you need to keep them.</div>
+  <button class="action" onclick="resetData()">Clear Dashboard Records</button>
+ </div>
+</section>
+
+<footer>FH NETWORK · MASTER DASHBOARD V2.0 · LOCAL FRONT-END EDITION</footer>
+</main>
+</div>
+
+<script>
+const STORE_KEY = "FH_NETWORK_MASTER_V2";
+const blankData = {
+ tasks:[],data:[],memory:[],backups:[],approvals:[],logs:[],
+ analysis:[],security:[],network:[]
+};
+let db = loadData();
+
+function loadData(){
+ try{
+  const saved = localStorage.getItem(STORE_KEY);
+  return saved ? {...blankData,...JSON.parse(saved)} : structuredCloneSafe(blankData);
+ }catch(e){return structuredCloneSafe(blankData);}
+}
+function structuredCloneSafe(obj){return JSON.parse(JSON.stringify(obj));}
+function saveData(){
+ localStorage.setItem(STORE_KEY,JSON.stringify(db));
+ updateDashboard();
+ renderAll();
+}
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function timestamp(){return new Date().toLocaleString();}
+function log(message){
+ db.logs.unshift({message,time:timestamp()});
+ if(db.logs.length>300)db.logs.length=300;
+}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ const page=document.getElementById(id);
+ if(page)page.classList.add("active");
+ renderAll();
+}
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>showPage(button.dataset.page));
+});
+
+function addTask(){
+ const title=document.getElementById("taskTitle").value.trim();
+ if(!title)return alert("Enter a task title.");
+ db.tasks.unshift({
+  id:Date.now(),title,description:document.getElementById("taskDescription").value.trim(),
+  priority:document.getElementById("taskPriority").value,
+  status:document.getElementById("taskStatus").value,time:timestamp()
+ });
+ log("Task created: "+title);
+ document.getElementById("taskTitle").value="";
+ document.getElementById("taskDescription").value="";
+ saveData();
+}
+function addData(){
+ const name=document.getElementById("dataName").value.trim();
+ if(!name)return alert("Enter a record name.");
+ db.data.unshift({name,category:document.getElementById("dataCategory").value,
+  notes:document.getElementById("dataNotes").value,time:timestamp()});
+ log("Data record registered: "+name);
+ document.getElementById("dataName").value="";
+ document.getElementById("dataCategory").value="";
+ document.getElementById("dataNotes").value="";
+ saveData();
+}
+function addMemory(){
+ const title=document.getElementById("memoryTitle").value.trim();
+ const content=document.getElementById("memoryContent").value.trim();
+ if(!title||!content)return alert("Enter a title and memory content.");
+ db.memory.unshift({title,content,type:document.getElementById("memoryType").value,
+  category:document.getElementById("memoryCategory").value,time:timestamp()});
+ log("Memory saved: "+title);
+ document.getElementById("memoryTitle").value="";
+ document.getElementById("memoryContent").value="";
+ document.getElementById("memoryCategory").value="";
+ saveData();
+}
+function addBackup(){
+ const name=document.getElementById("backupName").value.trim();
+ if(!name)return alert("Enter a backup plan description.");
+ db.backups.unshift({name,destination:document.getElementById("backupDestination").value,time:timestamp()});
+ log("Backup plan recorded: "+name);
+ document.getElementById("backupName").value="";
+ document.getElementById("backupDestination").value="";
+ saveData();
+}
+function addNote(type){
+ const ids={analysis:"analysisNote",security:"securityNote",network:"networkNote"};
+ const input=document.getElementById(ids[type]);
+ const value=input.value.trim();
+ if(!value)return alert("Write a note first.");
+ db[type].unshift({text:value,time:timestamp()});
+ log(type+" note added");
+ input.value="";
+ saveData();
+}
+function addProposal(){
+ const title=document.getElementById("proposalTitle").value.trim();
+ if(!title)return alert("Enter a proposal title.");
+ db.approvals.unshift({
+  id:Date.now(),title,details:document.getElementById("proposalDetails").value.trim(),
+  status:"Pending",time:timestamp()
+ });
+ log("Proposal submitted: "+title);
+ document.getElementById("proposalTitle").value="";
+ document.getElementById("proposalDetails").value="";
+ saveData();
+}
+function decideProposal(id,decision){
+ const item=db.approvals.find(x=>x.id===id);
+ if(!item)return;
+ if(!confirm("Confirm decision: "+decision+"?"))return;
+ item.status=decision;
+ log("Proposal "+decision.toLowerCase()+": "+item.title);
+ saveData();
+}
+function renderRows(items,fields){
+ if(!items.length)return '<p class="empty">No records yet.</p>';
+ return '<table><thead><tr>'+fields.map(f=>'<th>'+f.label+'</th>').join("")+'</tr></thead><tbody>'+
+ items.map(item=>'<tr>'+fields.map(f=>'<td>'+escapeHTML(f.render?f.render(item):item[f.key])+'</td>').join("")+'</tr>').join("")+
+ '</tbody></table>';
+}
+function renderTasks(){
+ document.getElementById("taskList").innerHTML=renderRows(db.tasks,[
+  {label:"Task",key:"title"},{label:"Priority",key:"priority"},{label:"Status",key:"status"},{label:"Created",key:"time"}
+ ]);
+}
+function renderData(){
+ document.getElementById("dataList").innerHTML=renderRows(db.data,[
+  {label:"Name",key:"name"},{label:"Category",key:"category"},{label:"Notes",key:"notes"},{label:"Date",key:"time"}
+ ]);
+}
+function renderMemory(){
+ document.getElementById("memoryList").innerHTML=renderRows(db.memory,[
+  {label:"Title",key:"title"},{label:"Type",key:"type"},{label:"Category",key:"category"},{label:"Date",key:"time"}
+ ]);
+}
+function renderBackups(){
+ document.getElementById("backupList").innerHTML=renderRows(db.backups,[
+  {label:"Plan",key:"name"},{label:"Destination",key:"destination"},{label:"Date",key:"time"}
+ ]);
+}
+function renderNotes(type,target){
+ document.getElementById(target).innerHTML=renderRows(db[type],[
+  {label:"Note",key:"text"},{label:"Date",key:"time"}
+ ]);
+}
+function renderApprovals(){
+ const el=document.getElementById("approvalList");
+ if(!db.approvals.length){el.innerHTML='<p class="empty">No proposals yet.</p>';return;}
+ el.innerHTML=db.approvals.map(item=>`
+ <div class="section">
+  <div class="module"><strong>${escapeHTML(item.title)}</strong>
+  <span class="tag ${item.status==="Pending"?"warn":item.status==="Approved"?"good":"off"}">${escapeHTML(item.status)}</span></div>
+  <p class="small">${escapeHTML(item.details)}</p><p class="small">${escapeHTML(item.time)}</p>
+  ${item.status==="Pending"?`<button class="action primary" onclick="decideProposal(${item.id},'Approved')">Approve</button><button class="action" onclick="decideProposal(${item.id},'Rejected')">Reject</button>`:""}
+ </div>`).join("");
+}
+function renderLogs(){
+ const el=document.getElementById("logList");
+ el.innerHTML=renderRows(db.logs,[{label:"Event",key:"message"},{label:"Time",key:"time"}]);
+}
+function updateDashboard(){
+ document.getElementById("statTasks").textContent=db.tasks.length;
+ document.getElementById("statData").textContent=db.data.length;
+ document.getElementById("statMemory").textContent=db.memory.length;
+ document.getElementById("statApprovals").textContent=db.approvals.filter(x=>x.status==="Pending").length;
+}
+function renderModules(){
+ const modules=[
+  ["FH Mother Server","../FH Main Server/FH Mother Server/FH Mother Server.html","Available"],
+  ["FH Auto Analysis","../FH Main Server/FH Mother Server/FH Auto Analysis/FH Auto Analysis.html","Available"],
+  ["FH Core Engines","../FH Main Server/FH Core Engines/FH Core Engines.html","Available"],
+  ["FH Data Management Engine","../FH Main Server/FH Data Management Engine/FH Data Management Engine.html","Available"],
+  ["FH Dispatch Engine","../FH Main Server/FH Dispatch Engine/FH Dispatch Engine.html","Available"],
+  ["FH Memory System","../FH Main Server/FH Memory System/FH Memory System.html","Available"],
+  ["FH Smart Grouping Engine","../FH Main Server/FH Smart Grouping Engine/FH Smart Grouping Engine.html","Available"],
+  ["FH Security","../FH Security/FH SECURITY.HTML","Available"],
+  ["FH Reports","", "Planned"],
+  ["FH Monitoring","", "Planned"],
+  ["FH Control Dashboard","", "Planned"],
+  ["FH Backup","", "Planned"],
+  ["FH Memory Library","", "Planned"]
+ ];
+ document.getElementById("moduleList").innerHTML=modules.map(m=>`
+ <div class="section module">
+  <div><strong>${escapeHTML(m[0])}</strong><p class="small">${m[2]==="Available"?"Existing local HTML file":"Not created yet — planned component"}</p></div>
+  ${m[1]?`<a href="${m[1]}" target="_blank" rel="noopener">Open Module ↗</a>`:'<span class="tag warn">Planned</span>'}
+ </div>`).join("");
+}
+function renderAll(){
+ renderTasks();renderData();renderMemory();renderBackups();
+ renderNotes("analysis","analysisList");
+ renderNotes("security","securityList");
+ renderNotes("network","networkList");
+ renderApprovals();renderLogs();renderModules();
+}
+function exportBackup(){
+ const blob=new Blob([JSON.stringify({application:"FH Network",version:"2.0",exportedAt:timestamp(),data:db},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="FH-Network-Backup.json";
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ log("Dashboard backup exported");
+}
+function importBackup(){
+ const file=document.getElementById("importFile").files[0];
+ if(!file)return alert("Choose a JSON backup file.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const parsed=JSON.parse(reader.result);
+   const imported=parsed.data||parsed;
+   const allowed=["tasks","data","memory","backups","approvals","logs","analysis","security","network"];
+   if(!imported||typeof imported!=="object")throw new Error("Invalid backup");
+   const next=structuredCloneSafe(blankData);
+   allowed.forEach(k=>{if(Array.isArray(imported[k]))next[k]=imported[k];});
+   if(!confirm("Import this backup and replace the current dashboard records? Export your current data first if needed."))return;
+   db=next;log("Backup imported");saveData();alert("Backup imported.");
+  }catch(e){alert("The selected file is not a valid FH Network backup.");}
+ };
+ reader.readAsText(file);
+}
+function resetData(){
+ if(!confirm("This will permanently clear FH Network dashboard records stored in this browser. Continue?"))return;
+ db=structuredCloneSafe(blankData);saveData();log("Dashboard records cleared");saveData();
+}
+updateDashboard();
+renderAll();
+</script>
+</body>
+</html>
