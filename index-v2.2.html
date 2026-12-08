@@ -587,17 +587,17 @@ function updateDashboard(){
 }
 function renderModules(){
  const modules=[
-  ["FH Mother Server","../FH Main Server/FH Mother Server/FH Mother Server.html","Available"],
-  ["FH Auto Analysis","../FH Main Server/FH Mother Server/FH Auto Analysis/FH Auto Analysis.html","Available"],
-  ["FH Core Engines","../FH Main Server/FH Core Engines/FH Core Engines.html","Available"],
-  ["FH Data Management Engine","../FH Main Server/FH Data Management Engine/FH Data Management Engine.html","Available"],
-  ["FH Dispatch Engine","../FH Main Server/FH Dispatch Engine/FH Dispatch Engine.html","Available"],
-  ["FH Memory System","../FH Main Server/FH Memory System/FH Memory System.html","Available"],
-  ["FH Smart Grouping Engine","../FH Main Server/FH Smart Grouping Engine/FH Smart Grouping Engine.html","Available"],
-  ["FH Security","../FH Security/FH SECURITY.HTML","Available"],
+  ["FH Mother Server","","Planned"],
+  ["FH Auto Analysis","","Planned"],
+  ["FH Core Engines","","Planned"],
+  ["FH Data Management Engine","","Planned"],
+  ["FH Dispatch Engine","","Planned"],
+  ["FH Memory System","","Planned"],
+  ["FH Smart Grouping Engine","","Planned"],
+  ["FH Security","","Planned"],
   ["FH Reports","","Planned"],["FH Monitoring","","Planned"],["FH Control Dashboard","","Planned"],["FH Backup","","Planned"],["FH Memory Library","","Planned"]
  ];
- document.getElementById("moduleList").innerHTML=modules.map(m=>`<div class="section module"><div><strong>${escapeHTML(m[0])}</strong><p class="small">${m[2]==="Available"?"Existing local HTML file":"Not created yet — planned component"}</p></div>${m[1]?`<a href="${m[1]}" target="_blank" rel="noopener">Open Module ↗</a>`:'<span class="tag warn">Planned</span>'}</div>`).join("");
+ document.getElementById("moduleList").innerHTML=modules.map(m=>`<div class="section module"><div><strong>${escapeHTML(m[0])}</strong><p class="small">${m[2]==="Available"?"Integrated module":"Not connected in this repository — planned component"}</p></div>${m[1]?`<a href="${m[1]}" target="_blank" rel="noopener">Open Module ↗</a>`:'<span class="tag warn">Planned</span>'}</div>`).join("");
 }
 function renderAll(){
  renderTasks();renderData();renderMemory();renderBackups();
