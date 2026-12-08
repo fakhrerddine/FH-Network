@@ -133,6 +133,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
   <div class="card"><h3>Data Records</h3><div class="big" id="statData">0</div><div class="small">Metadata records</div></div>
   <div class="card"><h3>Memory Records</h3><div class="big" id="statMemory">0</div><div class="small">Memory entries</div></div>
   <div class="card"><h3>Pending Approvals</h3><div class="big" id="statApprovals">0</div><div class="small">Awaiting your decision</div></div>
+  <div class="card"><h3>Archived Duplicates</h3><div class="big" id="statDuplicates">0</div><div class="small">Preserved for review</div></div>
  </div>
  <div class="section">
   <h3>System Connection Status</h3>
@@ -223,7 +224,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
  <div class="section"><h3>Project Information</h3><p>Project: FH Network</p><p>Dashboard: Version 2.2</p><p>Storage: Browser cache + Supabase account database</p><p>Backend: Supabase Auth + Database</p><p>Local Agent: Not connected</p></div>
  <div class="section"><h3>Cloud Synchronization</h3><p class="small">Use Sync Now to synchronize the current account. Initial sign-in merges local browser records with cloud records instead of replacing them.</p><button class="action primary" onclick="syncNow()">Sync Now</button><p id="syncDetails" class="small"></p></div>
  <div class="section"><h3>Import Existing Backup</h3><p class="small">Choose a JSON backup previously exported from this dashboard. Import merges records with the current account after confirmation.</p><input type="file" id="importFile" accept=".json,application/json"><button class="action primary" onclick="importBackup()">Import Backup</button></div>
- <div class="section"><h3>Data Reset</h3><div class="notice">Reset clears the dashboard records for this account after confirmation. Export a backup first if you need to keep them.</div><button class="action" onclick="resetData()">Clear Dashboard Records</button></div>
+ <div class="section"><h3>Data Protection</h3><div class="notice">The one-click destructive reset has been removed. Dashboard records are not automatically cleared. Export a backup before making account or database changes.</div></div>
 </section>
 
 <footer>FH NETWORK · MASTER DASHBOARD V2.2 · SUPABASE AUTH + CLOUD RECORD SYNC</footer>
@@ -233,11 +234,11 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 <script>
 const SUPABASE_URL = "https://mipqgnxifnbaltqwsmea.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cG84Z_7zhNzGocyZ8pqtPQ_uLApl7eZ";
-const STORE_KEY = "FH_NETWORK_MASTER_V2";
+const STORE_KEY_PREFIX = "FH_NETWORK_MASTER_V3:";
 const CATEGORIES = ["tasks","data","memory","backups","approvals","logs","analysis","security","network"];
 const blankData = {tasks:[],data:[],memory:[],backups:[],approvals:[],logs:[],analysis:[],security:[],network:[],duplicates:[]};
 
-let db = loadData();
+let db = clone(blankData);
 let supabaseClient = null;
 let currentUser = null;
 let authMode = "login";
@@ -246,20 +247,22 @@ let syncing = false;
 let lastSyncedUser = null;
 let saveTimer = null;
 
-function loadData(){
+function loadData(userId){
+ if(!userId)return clone(blankData);
  try{
-  const saved=localStorage.getItem(STORE_KEY);
+  const saved=localStorage.getItem(STORE_KEY_PREFIX+userId);
   if(!saved)return clone(blankData);
   const parsed=JSON.parse(saved);
   const result=clone(blankData);
   CATEGORIES.forEach(k=>{if(Array.isArray(parsed[k]))result[k]=parsed[k];});
   if(Array.isArray(parsed.duplicates))result.duplicates=parsed.duplicates;
   return result;
- }catch(e){return clone(blankData);}
+ }catch(e){console.error("Account cache read failed",e);return clone(blankData);}
 }
 function clone(obj){return JSON.parse(JSON.stringify(obj));}
 function localSave(){
- try{localStorage.setItem(STORE_KEY,JSON.stringify(db));}
+ if(!currentUser)return;
+ try{localStorage.setItem(STORE_KEY_PREFIX+currentUser.id,JSON.stringify(db));}
  catch(e){console.error("Local storage error",e);alert("Could not save in this browser. Export a backup and check available storage.");}
 }
 function saveData(){
@@ -307,7 +310,7 @@ function initSupabase(){
  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
  supabaseClient.auth.onAuthStateChange((event,session)=>{
   if(session&&session.user){handleSession(session.user);}
-  else if(event==="SIGNED_OUT"){currentUser=null;cloudReady=false;lastSyncedUser=null;setStatus("SIGNED OUT");showAuthGate(true);}
+  else if(event==="SIGNED_OUT"){currentUser=null;cloudReady=false;lastSyncedUser=null;db=clone(blankData);updateDashboard();renderAll();setStatus("SIGNED OUT");showAuthGate(true);}
  });
  supabaseClient.auth.getSession().then(({data,error})=>{
   if(error){setStatus("AUTH CHECK ERROR");setAuthMessage(error.message);return;}
@@ -316,7 +319,15 @@ function initSupabase(){
  }).catch(error=>{setStatus("CONNECTION ERROR");setAuthMessage(error.message);});
 }
 async function handleSession(user){
+ const accountChanged=currentUser?.id!==user.id;
  currentUser=user;
+ if(accountChanged){
+  db=loadData(user.id);
+  cloudReady=false;
+  lastSyncedUser=null;
+  updateDashboard();
+  renderAll();
+ }
  document.getElementById("accountEmail").textContent=user.email||"Signed in";
  showAuthGate(false);
  if(lastSyncedUser===user.id||syncing)return;
@@ -347,8 +358,8 @@ async function signOutUser(){
  if(!supabaseClient)return;
  const {error}=await supabaseClient.auth.signOut();
  if(error){alert("Sign out failed: "+error.message);return;}
- currentUser=null;cloudReady=false;lastSyncedUser=null;
- setStatus("SIGNED OUT");showAuthGate(true);
+ currentUser=null;cloudReady=false;lastSyncedUser=null;db=clone(blankData);
+ updateDashboard();renderAll();setStatus("SIGNED OUT");showAuthGate(true);
 }
 function duplicateKey(type,item,copyNumber=2){return type+"|"+String(item&&item.id||"no-id")+"|"+JSON.stringify(item)+"|copy:"+copyNumber;}
 function addDuplicate(type,item,reason,copyNumber=2){
@@ -392,36 +403,56 @@ async function syncFromCloud(initial=false){
  if(!supabaseClient||!currentUser||syncing)return;
  syncing=true;setStatus("SYNCING…");
  try{
+  const userId=currentUser.id;
   const {data:rows,error}=await supabaseClient.from("fh_records")
-   .select("record_type,content,updated_at")
-   .eq("user_id",currentUser.id);
+   .select("id,record_type,title,content,updated_at")
+   .eq("user_id",userId);
   if(error)throw error;
   const cloudRows=rows||[];
   const next=clone(blankData);
-  CATEGORIES.forEach(type=>{
-   const row=cloudRows.find(r=>r.record_type===type);
-   const rawCloudItems=row&&row.content&&Array.isArray(row.content.items)?row.content.items:[];
-   const uniqueCloudItems=isolateDuplicates(type,rawCloudItems,"cloud");
-   const uniqueLocalItems=isolateDuplicates(type,db[type],"local");
-   next[type]=mergeArrays(uniqueCloudItems,uniqueLocalItems,type);
-  });
-  const logsRow=cloudRows.find(r=>r.record_type==="logs");
-  const archived=logsRow&&logsRow.content&&Array.isArray(logsRow.content.duplicates)?logsRow.content.duplicates:[];
-  const archiveMap=new Map();
-  [...archived,...db.duplicates].forEach(d=>{const key=d.archiveKey||duplicateKey(d.recordType||"unknown",d.item||d);if(!archiveMap.has(key))archiveMap.set(key,d);});
-  next.duplicates=Array.from(archiveMap.values());
-  CATEGORIES.forEach(type=>{db[type]=next[type];});
+  next.duplicates=clone(db.duplicates);
   db.duplicates=next.duplicates;
+  let hasDuplicateCloudRows=false;
+  CATEGORIES.forEach(type=>{
+   const typeRows=cloudRows.filter(r=>r.record_type===type);
+   if(typeRows.length>1)hasDuplicateCloudRows=true;
+   let combinedCloud=[];
+   typeRows.forEach((row,index)=>{
+    const raw=row.content&&Array.isArray(row.content.items)?row.content.items:[];
+    const clean=isolateDuplicates(type,raw,"cloud row "+(index+1));
+    combinedCloud=mergeArrays(combinedCloud,clean,type);
+    if(index>0)addDuplicate(type,{id:row.id,title:row.title,updated_at:row.updated_at,content:row.content},
+      "Additional Supabase row retained in cloud for manual review",index+1);
+    if(type==="logs"&&row.content&&Array.isArray(row.content.duplicates)){
+     row.content.duplicates.forEach(d=>{
+      const key=d.archiveKey||duplicateKey(d.recordType||"unknown",d.item||d);
+      if(!next.duplicates.some(x=>(x.archiveKey||x.id)===key))next.duplicates.push(d);
+     });
+    }
+   });
+   const cleanLocal=isolateDuplicates(type,db[type],"this account's local cache");
+   next[type]=mergeArrays(combinedCloud,cleanLocal,type);
+  });
+  db=next;
+  localSave();
+  if(currentUser?.id!==userId)throw new Error("Account changed during synchronization; stopped safely.");
+  if(hasDuplicateCloudRows){
+   cloudReady=false;lastSyncedUser=userId;setStatus("CLOUD DUPLICATES — REVIEW");
+   document.getElementById("syncDetails").textContent="Multiple cloud rows exist for a category. All cloud rows were retained; automatic cloud writes are paused. Export a backup and review the duplicate archive.";
+   updateDashboard();renderAll();
+   if(initial)alert("Duplicate Supabase rows were found. They were preserved and archived for review. Automatic cloud writes are paused to avoid overwriting anything.");
+   return;
+  }
   await writeAllCategories();
   localSave();updateDashboard();renderAll();
-  cloudReady=true;lastSyncedUser=currentUser.id;setStatus("CLOUD CONNECTED",true);
+  cloudReady=true;lastSyncedUser=userId;setStatus("CLOUD CONNECTED",true);
   document.getElementById("syncDetails").textContent="Last synchronized: "+timestamp();
-  if(initial)alert("FH Network connected. Local and cloud records have been merged.");
+  if(initial)alert("FH Network connected. This account's local and cloud records were merged safely.");
  }catch(error){
   cloudReady=false;setStatus("SYNC ERROR");
-  document.getElementById("syncDetails").textContent="Synchronization error: "+(error.message||"Unknown error");
+  document.getElementById("syncDetails").textContent="Synchronization error: "+(error.message||"Unknown error")+". Local account data was retained.";
   console.error("Cloud sync error",error);
-  if(initial)alert("Signed in, but cloud synchronization failed: "+(error.message||"Unknown error")+". Your local browser data has not been cleared.");
+  if(initial)alert("Signed in, but synchronization failed: "+(error.message||"Unknown error")+". Local account data remains saved.");
  }finally{syncing=false;}
 }
 async function writeAllCategories(){
@@ -533,6 +564,7 @@ function updateDashboard(){
  document.getElementById("statData").textContent=db.data.length;
  document.getElementById("statMemory").textContent=db.memory.length;
  document.getElementById("statApprovals").textContent=db.approvals.filter(x=>x.status==="Pending").length;
+ document.getElementById("statDuplicates").textContent=db.duplicates.length;
 }
 function renderModules(){
  const modules=[
@@ -555,7 +587,7 @@ function renderAll(){
 }
 function exportBackup(){
  log("Dashboard backup exported");localSave();updateDashboard();
- const blob=new Blob([JSON.stringify({application:"FH Network",version:"2.2",exportedAt:timestamp(),data:db},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({application:"FH Network",version:"3.0",ownerUserId:currentUser?.id||null,exportedAt:timestamp(),data:db},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="FH-Network-Backup.json";document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);queueCloudSave();
@@ -567,21 +599,14 @@ function importBackup(){
   try{
    const parsed=JSON.parse(reader.result),imported=parsed.data||parsed;
    if(!imported||typeof imported!=="object")throw new Error("Invalid backup");
-   if(!confirm("Merge this backup with the current dashboard records? Existing records will be kept."))return;
+   if(parsed.ownerUserId&&currentUser&&parsed.ownerUserId!==currentUser.id&&!confirm("This backup belongs to a different account. Import its records into the currently signed-in account?"))return;
+   if(!confirm("Merge this backup with the current account? Existing records will be kept."))return;
    CATEGORIES.forEach(k=>{if(Array.isArray(imported[k]))db[k]=mergeArrays(db[k],imported[k],k);});
    if(Array.isArray(imported.duplicates))db.duplicates=mergeArrays(db.duplicates,imported.duplicates,"duplicates");
    log("Backup imported and merged");saveData();alert("Backup merged into this dashboard. Cloud synchronization will follow if signed in.");
   }catch(e){alert("The selected file is not a valid FH Network backup.");}
  };
  reader.readAsText(file);
-}
-async function resetData(){
- if(!confirm("This clears dashboard records for this account and browser. Export a backup first if needed. Continue?"))return;
- db=clone(blankData);log("Dashboard records cleared");saveData();
- if(currentUser&&cloudReady){
-  try{await writeAllCategories();alert("Dashboard records cleared locally and in your cloud account.");}
-  catch(error){alert("Local records cleared, but cloud reset failed: "+error.message);}
- }else alert("Local dashboard records cleared. Sign in to synchronize with cloud.");
 }
 updateDashboard();renderAll();setAuthMode("login");setStatus("CHECKING CONNECTION");initSupabase();
 </script>
