@@ -260,10 +260,14 @@ function loadData(userId){
  }catch(e){console.error("Account cache read failed",e);return clone(blankData);}
 }
 function clone(obj){return JSON.parse(JSON.stringify(obj));}
+function localSaveFor(userId,data){
+ if(!userId)return;
+ try{localStorage.setItem(STORE_KEY_PREFIX+userId,JSON.stringify(data));}
+ catch(e){console.error("Local storage error",e);alert("Could not save in this browser. Export a backup and check available storage.");}
+}
 function localSave(){
  if(!currentUser)return;
- try{localStorage.setItem(STORE_KEY_PREFIX+currentUser.id,JSON.stringify(db));}
- catch(e){console.error("Local storage error",e);alert("Could not save in this browser. Export a backup and check available storage.");}
+ localSaveFor(currentUser.id,db);
 }
 function saveData(){
  localSave();
@@ -362,34 +366,34 @@ async function signOutUser(){
  updateDashboard();renderAll();setStatus("SIGNED OUT");showAuthGate(true);
 }
 function duplicateKey(type,item,copyNumber=2){return type+"|"+String(item&&item.id||"no-id")+"|"+JSON.stringify(item)+"|copy:"+copyNumber;}
-function addDuplicate(type,item,reason,copyNumber=2){
+function addDuplicate(type,item,reason,copyNumber=2,target=db.duplicates){
  const key=duplicateKey(type,item,copyNumber);
- if(db.duplicates.some(d=>d.archiveKey===key))return;
- db.duplicates.unshift({id:makeId(),archiveKey:key,recordType:type,duplicateOfId:String(item&&item.id||""),copyNumber,item:clone(item),reason,detectedAt:timestamp()});
+ if(target.some(d=>d.archiveKey===key))return;
+ target.unshift({id:makeId(),archiveKey:key,recordType:type,duplicateOfId:String(item&&item.id||""),copyNumber,item:clone(item),reason,detectedAt:timestamp()});
 }
-function isolateDuplicates(type,items,source="cloud"){
+function isolateDuplicates(type,items,source="cloud",archive=db.duplicates){
  const result=[],idCounts=new Map(),valueCounts=new Map();
  (Array.isArray(items)?items:[]).forEach(item=>{
   const id=item&&item.id!=null?String(item.id):"";
   if(id){
    const count=(idCounts.get(id)||0)+1;idCounts.set(id,count);
-   if(count>1){addDuplicate(type,item,"Repeated ID found in "+source+" data",count);return;}
+   if(count>1){addDuplicate(type,item,"Repeated ID found in "+source+" data",count,archive);return;}
    result.push(item);
   }else{
    const key=JSON.stringify(item),count=(valueCounts.get(key)||0)+1;valueCounts.set(key,count);
-   if(count>1){addDuplicate(type,item,"Repeated identical record found in "+source+" data",count);return;}
+   if(count>1){addDuplicate(type,item,"Repeated identical record found in "+source+" data",count,archive);return;}
    result.push(item);
   }
  });
  return result;
 }
-function mergeArrays(existingItems,incomingItems,type="unknown"){
+function mergeArrays(existingItems,incomingItems,type="unknown",archive=db.duplicates){
  const result=[],byId=new Map(),seenNoId=new Set();
  [...(Array.isArray(existingItems)?existingItems:[]),...(Array.isArray(incomingItems)?incomingItems:[])].forEach(item=>{
   const id=item&&item.id!=null?String(item.id):"";
   if(id){
    if(byId.has(id)){
-    if(JSON.stringify(byId.get(id))!==JSON.stringify(item))addDuplicate(type,item,"Conflicting record with an existing ID");
+    if(JSON.stringify(byId.get(id))!==JSON.stringify(item))addDuplicate(type,item,"Conflicting record with an existing ID",2,archive);
     return;
    }
    byId.set(id,item);result.push(item);
@@ -402,27 +406,27 @@ function mergeArrays(existingItems,incomingItems,type="unknown"){
 async function syncFromCloud(initial=false){
  if(!supabaseClient||!currentUser||syncing)return;
  syncing=true;setStatus("SYNCING…");
+ const userId=currentUser.id;
  try{
-  const userId=currentUser.id;
   const {data:rows,error}=await supabaseClient.from("fh_records")
    .select("id,record_type,title,content,updated_at")
    .eq("user_id",userId);
   if(error)throw error;
-  const cloudRows=rows||[];
+  if(currentUser?.id!==userId)return;
+  const localSnapshot=clone(db);
   const next=clone(blankData);
-  next.duplicates=clone(db.duplicates);
-  db.duplicates=next.duplicates;
+  next.duplicates=clone(localSnapshot.duplicates);
   let hasDuplicateCloudRows=false;
   CATEGORIES.forEach(type=>{
-   const typeRows=cloudRows.filter(r=>r.record_type===type);
+   const typeRows=(rows||[]).filter(r=>r.record_type===type);
    if(typeRows.length>1)hasDuplicateCloudRows=true;
    let combinedCloud=[];
    typeRows.forEach((row,index)=>{
     const raw=row.content&&Array.isArray(row.content.items)?row.content.items:[];
-    const clean=isolateDuplicates(type,raw,"cloud row "+(index+1));
-    combinedCloud=mergeArrays(combinedCloud,clean,type);
+    const clean=isolateDuplicates(type,raw,"cloud row "+(index+1),next.duplicates);
+    combinedCloud=mergeArrays(combinedCloud,clean,type,next.duplicates);
     if(index>0)addDuplicate(type,{id:row.id,title:row.title,updated_at:row.updated_at,content:row.content},
-      "Additional Supabase row retained in cloud for manual review",index+1);
+      "Additional Supabase row retained in cloud for manual review",index+1,next.duplicates);
     if(type==="logs"&&row.content&&Array.isArray(row.content.duplicates)){
      row.content.duplicates.forEach(d=>{
       const key=d.archiveKey||duplicateKey(d.recordType||"unknown",d.item||d);
@@ -430,12 +434,12 @@ async function syncFromCloud(initial=false){
      });
     }
    });
-   const cleanLocal=isolateDuplicates(type,db[type],"this account's local cache");
-   next[type]=mergeArrays(combinedCloud,cleanLocal,type);
+   const cleanLocal=isolateDuplicates(type,localSnapshot[type],"this account's local cache",next.duplicates);
+   next[type]=mergeArrays(combinedCloud,cleanLocal,type,next.duplicates);
   });
+  if(currentUser?.id!==userId)return;
   db=next;
-  localSave();
-  if(currentUser?.id!==userId)throw new Error("Account changed during synchronization; stopped safely.");
+  localSaveFor(userId,next);
   if(hasDuplicateCloudRows){
    cloudReady=false;lastSyncedUser=userId;setStatus("CLOUD DUPLICATES — REVIEW");
    document.getElementById("syncDetails").textContent="Multiple cloud rows exist for a category. All cloud rows were retained; automatic cloud writes are paused. Export a backup and review the duplicate archive.";
@@ -443,30 +447,45 @@ async function syncFromCloud(initial=false){
    if(initial)alert("Duplicate Supabase rows were found. They were preserved and archived for review. Automatic cloud writes are paused to avoid overwriting anything.");
    return;
   }
-  await writeAllCategories();
-  localSave();updateDashboard();renderAll();
+  await writeCategoriesFor(userId,next);
+  if(currentUser?.id!==userId)return;
+  localSaveFor(userId,db);
+  updateDashboard();renderAll();
   cloudReady=true;lastSyncedUser=userId;setStatus("CLOUD CONNECTED",true);
   document.getElementById("syncDetails").textContent="Last synchronized: "+timestamp();
   if(initial)alert("FH Network connected. This account's local and cloud records were merged safely.");
  }catch(error){
-  cloudReady=false;setStatus("SYNC ERROR");
-  document.getElementById("syncDetails").textContent="Synchronization error: "+(error.message||"Unknown error")+". Local account data was retained.";
-  console.error("Cloud sync error",error);
-  if(initial)alert("Signed in, but synchronization failed: "+(error.message||"Unknown error")+". Local account data remains saved.");
- }finally{syncing=false;}
+  if(currentUser?.id===userId){
+   cloudReady=false;setStatus("SYNC ERROR");
+   document.getElementById("syncDetails").textContent="Synchronization error: "+(error.message||"Unknown error")+". Local account data was retained.";
+   console.error("Cloud sync error",error);
+   if(initial)alert("Signed in, but synchronization failed: "+(error.message||"Unknown error")+". Local account data remains saved.");
+  }
+ }finally{
+  syncing=false;
+  if(currentUser&&currentUser.id!==userId){
+   Promise.resolve().then(()=>syncFromCloud(true));
+  }else if(cloudReady&&currentUser?.id===userId){
+   queueCloudSave();
+  }
+ }
 }
-async function writeAllCategories(){
- if(!supabaseClient||!currentUser)throw new Error("No authenticated user.");
+async function writeCategoriesFor(userId,data){
+ if(!supabaseClient||!userId)throw new Error("No authenticated user.");
  const rows=CATEGORIES.map(type=>({
-  user_id:currentUser.id,
+  user_id:userId,
   record_type:type,
   title:type,
-  content:type==="logs"?{items:db[type],duplicates:db.duplicates}:{items:db[type]},
+  content:type==="logs"?{items:data[type],duplicates:data.duplicates}:{items:data[type]},
   status:"saved",
   updated_at:new Date().toISOString()
  }));
  const {error}=await supabaseClient.from("fh_records").upsert(rows,{onConflict:"user_id,record_type"});
  if(error)throw error;
+}
+async function writeAllCategories(){
+ if(!currentUser)throw new Error("No authenticated user.");
+ return writeCategoriesFor(currentUser.id,db);
 }
 function queueCloudSave(){
  if(!cloudReady||!currentUser||syncing)return;
