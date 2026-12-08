@@ -220,13 +220,13 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 
 <section class="page" id="settings">
  <h2>Settings</h2><p class="sub">Dashboard preferences and data management.</p>
- <div class="section"><h3>Project Information</h3><p>Project: FH Network</p><p>Dashboard: Version 2.1</p><p>Storage: Browser cache + Supabase account database</p><p>Backend: Supabase Auth + Database</p><p>Local Agent: Not connected</p></div>
+ <div class="section"><h3>Project Information</h3><p>Project: FH Network</p><p>Dashboard: Version 2.2</p><p>Storage: Browser cache + Supabase account database</p><p>Backend: Supabase Auth + Database</p><p>Local Agent: Not connected</p></div>
  <div class="section"><h3>Cloud Synchronization</h3><p class="small">Use Sync Now to synchronize the current account. Initial sign-in merges local browser records with cloud records instead of replacing them.</p><button class="action primary" onclick="syncNow()">Sync Now</button><p id="syncDetails" class="small"></p></div>
  <div class="section"><h3>Import Existing Backup</h3><p class="small">Choose a JSON backup previously exported from this dashboard. Import merges records with the current account after confirmation.</p><input type="file" id="importFile" accept=".json,application/json"><button class="action primary" onclick="importBackup()">Import Backup</button></div>
  <div class="section"><h3>Data Reset</h3><div class="notice">Reset clears the dashboard records for this account after confirmation. Export a backup first if you need to keep them.</div><button class="action" onclick="resetData()">Clear Dashboard Records</button></div>
 </section>
 
-<footer>FH NETWORK · MASTER DASHBOARD V2.1 · SUPABASE AUTH + CLOUD RECORD SYNC</footer>
+<footer>FH NETWORK · MASTER DASHBOARD V2.2 · SUPABASE AUTH + CLOUD RECORD SYNC</footer>
 </main>
 </div>
 
@@ -350,23 +350,24 @@ async function signOutUser(){
  currentUser=null;cloudReady=false;lastSyncedUser=null;
  setStatus("SIGNED OUT");showAuthGate(true);
 }
-function duplicateKey(type,item){return type+"|"+String(item&&item.id||"no-id")+"|"+JSON.stringify(item);}
-function addDuplicate(type,item,reason){
- const key=duplicateKey(type,item);
+function duplicateKey(type,item,copyNumber=2){return type+"|"+String(item&&item.id||"no-id")+"|"+JSON.stringify(item)+"|copy:"+copyNumber;}
+function addDuplicate(type,item,reason,copyNumber=2){
+ const key=duplicateKey(type,item,copyNumber);
  if(db.duplicates.some(d=>d.archiveKey===key))return;
- db.duplicates.unshift({id:makeId(),archiveKey:key,recordType:type,duplicateOfId:String(item&&item.id||""),item:clone(item),reason,detectedAt:timestamp()});
+ db.duplicates.unshift({id:makeId(),archiveKey:key,recordType:type,duplicateOfId:String(item&&item.id||""),copyNumber,item:clone(item),reason,detectedAt:timestamp()});
 }
-function isolateCloudDuplicates(type,items){
- const result=[],byId=new Map(),seenNoId=new Set();
+function isolateDuplicates(type,items,source="cloud"){
+ const result=[],idCounts=new Map(),valueCounts=new Map();
  (Array.isArray(items)?items:[]).forEach(item=>{
   const id=item&&item.id!=null?String(item.id):"";
   if(id){
-   if(byId.has(id)){addDuplicate(type,item,"Repeated ID found in cloud data");return;}
-   byId.set(id,item);result.push(item);
+   const count=(idCounts.get(id)||0)+1;idCounts.set(id,count);
+   if(count>1){addDuplicate(type,item,"Repeated ID found in "+source+" data",count);return;}
+   result.push(item);
   }else{
-   const key=JSON.stringify(item);
-   if(seenNoId.has(key)){addDuplicate(type,item,"Repeated identical record found in cloud data");return;}
-   seenNoId.add(key);result.push(item);
+   const key=JSON.stringify(item),count=(valueCounts.get(key)||0)+1;valueCounts.set(key,count);
+   if(count>1){addDuplicate(type,item,"Repeated identical record found in "+source+" data",count);return;}
+   result.push(item);
   }
  });
  return result;
@@ -400,8 +401,9 @@ async function syncFromCloud(initial=false){
   CATEGORIES.forEach(type=>{
    const row=cloudRows.find(r=>r.record_type===type);
    const rawCloudItems=row&&row.content&&Array.isArray(row.content.items)?row.content.items:[];
-   const uniqueCloudItems=isolateCloudDuplicates(type,rawCloudItems);
-   next[type]=mergeArrays(uniqueCloudItems,db[type],type);
+   const uniqueCloudItems=isolateDuplicates(type,rawCloudItems,"cloud");
+   const uniqueLocalItems=isolateDuplicates(type,db[type],"local");
+   next[type]=mergeArrays(uniqueCloudItems,uniqueLocalItems,type);
   });
   const logsRow=cloudRows.find(r=>r.record_type==="logs");
   const archived=logsRow&&logsRow.content&&Array.isArray(logsRow.content.duplicates)?logsRow.content.duplicates:[];
@@ -553,7 +555,7 @@ function renderAll(){
 }
 function exportBackup(){
  log("Dashboard backup exported");localSave();updateDashboard();
- const blob=new Blob([JSON.stringify({application:"FH Network",version:"2.1",exportedAt:timestamp(),data:db},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({application:"FH Network",version:"2.2",exportedAt:timestamp(),data:db},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="FH-Network-Backup.json";document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);queueCloudSave();
