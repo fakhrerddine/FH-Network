@@ -163,13 +163,13 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 
 <section class="page" id="intelligence">
  <h2>Intelligence Center</h2><p class="sub">Analysis tools and decision support.</p>
- <div class="section"><div class="module"><div><h3>FH Auto Analysis</h3><p class="small">Existing analysis interface.</p></div><a href="../FH Main Server/FH Mother Server/FH Auto Analysis/FH Auto Analysis.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Auto Analysis</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>Analysis Notes</h3><label>New analysis note</label><textarea id="analysisNote" placeholder="Write an analysis note..."></textarea><button class="action primary" onclick="addNote('analysis')">Save Note</button><div id="analysisList"></div></div>
 </section>
 
 <section class="page" id="data">
  <h2>Data Management</h2><p class="sub">Register and organize file information.</p>
- <div class="section"><div class="module"><div><h3>FH Data Management Engine</h3><p class="small">Existing local module.</p></div><a href="../FH Main Server/FH Data Management Engine/FH Data Management Engine.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Data Management Engine</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>Register Data Record</h3><div class="row"><div><label>Record name</label><input id="dataName" placeholder="File or record name"></div><div><label>Category</label><input id="dataCategory" placeholder="Documents, images..."></div></div><label>Notes</label><textarea id="dataNotes" placeholder="Description or location (optional)"></textarea><button class="action primary" onclick="addData()">Save Record</button><div id="dataList"></div></div>
 </section>
 
@@ -180,20 +180,20 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 
 <section class="page" id="memory">
  <h2>Memory Center</h2><p class="sub">Notes and project knowledge synchronized to your account.</p>
- <div class="section"><div class="module"><div><h3>FH Memory System</h3><p class="small">Existing memory module in Main Server.</p></div><a href="../FH Main Server/FH Memory System/FH Memory System.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Memory System</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>New Memory Record</h3><label>Memory title</label><input id="memoryTitle" placeholder="Title"><label>Content</label><textarea id="memoryContent" placeholder="Write information to keep..."></textarea><div class="row"><div><label>Memory type</label><select id="memoryType"><option>Temporary</option><option>Permanent</option></select></div><div><label>Category</label><input id="memoryCategory" placeholder="Project, idea, reference..."></div></div><button class="action primary" onclick="addMemory()">Save Memory</button><div id="memoryList"></div></div>
 </section>
 
 <section class="page" id="security">
  <h2>Security Center</h2><p class="sub">Security policy, event notes and safe operation.</p>
- <div class="section"><div class="module"><div><h3>FH Security Module</h3><p class="small">Existing local security interface.</p></div><a href="../FH Security/FH SECURITY.HTML" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Security Module</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>Security Status</h3><p><span class="tag warn">Protection scan not connected</span></p><p class="small">This dashboard is not antivirus software and does not inspect your computer or network.</p><label>Security event / observation</label><textarea id="securityNote" placeholder="Describe an event or observation..."></textarea><button class="action primary" onclick="addNote('security')">Save Event</button><div id="securityList"></div></div>
 </section>
 
 <section class="page" id="network">
  <h2>Network Center</h2><p class="sub">Connection planning and network module links.</p>
- <div class="section"><div class="module"><div><h3>FH Dispatch Engine</h3><p class="small">Existing local module.</p></div><a href="../FH Main Server/FH Dispatch Engine/FH Dispatch Engine.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
- <div class="section"><div class="module"><div><h3>FH Core Engines</h3><p class="small">Existing local module.</p></div><a href="../FH Main Server/FH Core Engines/FH Core Engines.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Dispatch Engine</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
+ <div class="section"><div class="module"><div><h3>FH Core Engines</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>Network Notes</h3><label>Connection or network note</label><textarea id="networkNote" placeholder="Add a network note..."></textarea><button class="action primary" onclick="addNote('network')">Save Note</button><div id="networkList"></div></div>
 </section>
 
@@ -204,7 +204,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 </section>
 
 <section class="page" id="modules">
- <h2>All Modules</h2><p class="sub">Available local modules and future components.</p><div id="moduleList"></div>
+ <h2>All Modules</h2><p class="sub">Published modules and components awaiting upload. Only working links are shown as available.</p><div id="moduleList"></div>
 </section>
 
 <section class="page" id="approvals">
@@ -587,7 +587,7 @@ function updateDashboard(){
 }
 function renderModules(){
  const modules=[
-  ["FH Mother Server","","Planned"],
+  ["FH Mother Server","FH%20Mother%20Server.html","Available"],
   ["FH Auto Analysis","","Planned"],
   ["FH Core Engines","","Planned"],
   ["FH Data Management Engine","","Planned"],
