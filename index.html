@@ -595,7 +595,7 @@ function renderModules(){
   ["FH Memory System","FH%20Main%20Server/FH%20Memory%20System/FH%20Memory%20System.html","Available"],
   ["FH Smart Grouping Engine","FH%20Main%20Server/FH%20Smart%20Grouping%20Engine/FH%20Smart%20Grouping%20Engine.html","Available"],
   ["FH Security","FH%20Main%20Server/FH%20Security%20Engine/FH%20Security%20Engine.html","Available"],
-  ["FH Reports","","Planned"],["FH Monitoring","","Planned"],["FH Control Dashboard","FH%20Control%20Dashboard/index.html","Available"],["FH Backup","FH%20Main%20Server/FH%20Backup%20%26%20Recovery%20Engine/FH%20Backup%20%26%20Recovery%20Engine.html","Available"],["FH Memory Library","FH%20Memory/topmporaire%20memory/index.html","Available"]
+  ["FH Reports","","Planned"],["FH Monitoring","FH%20Monitoring/index.html","Available"],["FH Main Server","FH%20Main%20Server/index.html","Available"],["FH Control Dashboard","FH%20Control%20Dashboard/index.html","Available"],["FH Backup","FH%20Main%20Server/FH%20Backup%20%26%20Recovery%20Engine/FH%20Backup%20%26%20Recovery%20Engine.html","Available"],["FH Memory Library","FH%20Memory/permanent%20memory/index.html","Available"],["FH Temporary Memory","FH%20Memory/topmporaire%20memory/index.html","Available"]
  ];
  document.getElementById("moduleList").innerHTML=modules.map(m=>`<div class="section module"><div><strong>${escapeHTML(m[0])}</strong><p class="small">${m[2]==="Available"?"Integrated module":"Not connected in this repository — planned component"}</p></div>${m[1]?`<a href="${m[1]}" target="_blank" rel="noopener">Open Module ↗</a>`:'<span class="tag warn">Planned</span>'}</div>`).join("");
 }
