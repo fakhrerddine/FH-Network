@@ -163,13 +163,13 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 
 <section class="page" id="intelligence">
  <h2>Intelligence Center</h2><p class="sub">Analysis tools and decision support.</p>
- <div class="section"><div class="module"><div><h3>FH Auto Analysis</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
+ <div class="section"><div class="module"><div><h3>FH Auto Analysis</h3><p class="small">Metadata analysis module is available.</p></div><a href="FH%20Main%20Server/FH%20Mother%20Server/FH%20Auto%20Analysis/FH%20Auto%20Analysis.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
  <div class="section"><h3>Analysis Notes</h3><label>New analysis note</label><textarea id="analysisNote" placeholder="Write an analysis note..."></textarea><button class="action primary" onclick="addNote('analysis')">Save Note</button><div id="analysisList"></div></div>
 </section>
 
 <section class="page" id="data">
  <h2>Data Management</h2><p class="sub">Register and organize file information.</p>
- <div class="section"><div class="module"><div><h3>FH Data Management Engine</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
+ <div class="section"><div class="module"><div><h3>FH Data Management Engine</h3><p class="small">Metadata registry and duplicate review module is available.</p></div><a href="FH%20Main%20Server/FH%20Data%20Management%20Engine/FH%20Data%20Management%20Engine.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
  <div class="section"><h3>Register Data Record</h3><div class="row"><div><label>Record name</label><input id="dataName" placeholder="File or record name"></div><div><label>Category</label><input id="dataCategory" placeholder="Documents, images..."></div></div><label>Notes</label><textarea id="dataNotes" placeholder="Description or location (optional)"></textarea><button class="action primary" onclick="addData()">Save Record</button><div id="dataList"></div></div>
 </section>
 
@@ -180,20 +180,20 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 
 <section class="page" id="memory">
  <h2>Memory Center</h2><p class="sub">Notes and project knowledge synchronized to your account.</p>
- <div class="section"><div class="module"><div><h3>FH Memory System</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
+ <div class="section"><div class="module"><div><h3>FH Memory System</h3><p class="small">Temporary and Permanent Memory prototype is available.</p></div><a href="FH%20Main%20Server/FH%20Memory%20System/FH%20Memory%20System.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
  <div class="section"><h3>New Memory Record</h3><label>Memory title</label><input id="memoryTitle" placeholder="Title"><label>Content</label><textarea id="memoryContent" placeholder="Write information to keep..."></textarea><div class="row"><div><label>Memory type</label><select id="memoryType"><option>Temporary</option><option>Permanent</option></select></div><div><label>Category</label><input id="memoryCategory" placeholder="Project, idea, reference..."></div></div><button class="action primary" onclick="addMemory()">Save Memory</button><div id="memoryList"></div></div>
 </section>
 
 <section class="page" id="security">
  <h2>Security Center</h2><p class="sub">Security policy, event notes and safe operation.</p>
- <div class="section"><div class="module"><div><h3>FH Security Module</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
+ <div class="section"><div class="module"><div><h3>FH Security Module</h3><p class="small">Security policy and event register prototype is available.</p></div><a href="FH%20Main%20Server/FH%20Security%20Engine/FH%20Security%20Engine.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
  <div class="section"><h3>Security Status</h3><p><span class="tag warn">Protection scan not connected</span></p><p class="small">This dashboard is not antivirus software and does not inspect your computer or network.</p><label>Security event / observation</label><textarea id="securityNote" placeholder="Describe an event or observation..."></textarea><button class="action primary" onclick="addNote('security')">Save Event</button><div id="securityList"></div></div>
 </section>
 
 <section class="page" id="network">
  <h2>Network Center</h2><p class="sub">Connection planning and network module links.</p>
- <div class="section"><div class="module"><div><h3>FH Dispatch Engine</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
- <div class="section"><div class="module"><div><h3>FH Core Engines</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
+ <div class="section"><div class="module"><div><h3>FH Dispatch Engine</h3><p class="small">Dispatch planning and approval module is available.</p></div><a href="FH%20Main%20Server/FH%20Dispatch%20Engine/FH%20Dispatch%20Engine.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Core Engines</h3><p class="small">Engine catalogue and registration records are available.</p></div><a href="FH%20Main%20Server/FH%20Core%20Engines/FH%20Core%20Engines.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
  <div class="section"><h3>Network Notes</h3><label>Connection or network note</label><textarea id="networkNote" placeholder="Add a network note..."></textarea><button class="action primary" onclick="addNote('network')">Save Note</button><div id="networkList"></div></div>
 </section>
 
@@ -588,14 +588,14 @@ function updateDashboard(){
 function renderModules(){
  const modules=[
   ["FH Mother Server","FH%20Mother%20Server.html","Available"],
-  ["FH Auto Analysis","","Planned"],
-  ["FH Core Engines","","Planned"],
-  ["FH Data Management Engine","","Planned"],
-  ["FH Dispatch Engine","","Planned"],
-  ["FH Memory System","","Planned"],
-  ["FH Smart Grouping Engine","","Planned"],
-  ["FH Security","","Planned"],
-  ["FH Reports","","Planned"],["FH Monitoring","","Planned"],["FH Control Dashboard","","Planned"],["FH Backup","","Planned"],["FH Memory Library","","Planned"]
+  ["FH Auto Analysis","FH%20Main%20Server/FH%20Mother%20Server/FH%20Auto%20Analysis/FH%20Auto%20Analysis.html","Available"],
+  ["FH Core Engines","FH%20Main%20Server/FH%20Core%20Engines/FH%20Core%20Engines.html","Available"],
+  ["FH Data Management Engine","FH%20Main%20Server/FH%20Data%20Management%20Engine/FH%20Data%20Management%20Engine.html","Available"],
+  ["FH Dispatch Engine","FH%20Main%20Server/FH%20Dispatch%20Engine/FH%20Dispatch%20Engine.html","Available"],
+  ["FH Memory System","FH%20Main%20Server/FH%20Memory%20System/FH%20Memory%20System.html","Available"],
+  ["FH Smart Grouping Engine","FH%20Main%20Server/FH%20Smart%20Grouping%20Engine/FH%20Smart%20Grouping%20Engine.html","Available"],
+  ["FH Security","FH%20Main%20Server/FH%20Security%20Engine/FH%20Security%20Engine.html","Available"],
+  ["FH Reports","","Planned"],["FH Monitoring","FH%20Monitoring/index.html","Available"],["FH Main Server","FH%20Main%20Server/index.html","Available"],["FH Control Dashboard","FH%20Control%20Dashboard/index.html","Available"],["FH Backup","FH%20Main%20Server/FH%20Backup%20%26%20Recovery%20Engine/FH%20Backup%20%26%20Recovery%20Engine.html","Available"],["FH Memory Library","FH%20Memory/permanent%20memory/index.html","Available"],["FH Temporary Memory","FH%20Memory/topmporaire%20memory/index.html","Available"]
  ];
  document.getElementById("moduleList").innerHTML=modules.map(m=>`<div class="section module"><div><strong>${escapeHTML(m[0])}</strong><p class="small">${m[2]==="Available"?"Integrated module":"Not connected in this repository — planned component"}</p></div>${m[1]?`<a href="${m[1]}" target="_blank" rel="noopener">Open Module ↗</a>`:'<span class="tag warn">Planned</span>'}</div>`).join("");
 }
