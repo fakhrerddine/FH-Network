@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FH Security & Protection Engine V1.0</title><style>
+:root{--bg:#081426;--panel:#11243c;--panel2:#0b1b30;--gold:#d6b56d;--text:#e8edf5;--muted:#9eb0c5;--green:#55c99a;--red:#ed7777;--line:#29425e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+header{padding:22px;background:#0d1d32;border-bottom:2px solid var(--gold)}h1,h2{color:var(--gold);margin:0 0 8px}
+header p{color:var(--muted);margin:0}.wrap{width:min(1050px,94%);margin:24px auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:18px;margin:15px 0}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;background:#09182a;color:white;border:1px solid #38516c;border-radius:7px;margin:4px 0 10px;font:inherit}
+textarea{min-height:90px;resize:vertical}button,.btn{padding:10px 14px;margin:4px;border:0;border-radius:7px;background:var(--gold);color:#102039;font-weight:bold;cursor:pointer}
+button.secondary{background:#29445f;color:white}button.good{background:#277c60;color:white}button.bad{background:#743d49;color:white}
+.note{background:#302b1e;border:1px solid #65552e;color:#e9d69c;border-radius:8px;padding:12px;line-height:1.5}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:13px;margin:10px 0}
+.item p{white-space:pre-wrap;line-height:1.5}.muted,small{color:var(--muted)}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:var(--panel2);padding:12px;border-radius:8px;min-width:130px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold)}
+a{color:var(--gold)}footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}
+</style></head><body><header><h1>FH Security & Protection Engine V1.0</h1><p>Security policies, event register and manual review</p></header><main class="wrap"><section class="panel"><div class="note">This prototype is not antivirus software. It does not scan files, monitor devices, block attacks or change system settings. It records policies and observations only.</div>
+<h2>Protection Principles</h2><ul><li>Keep original files unchanged.</li><li>Use least-privilege access.</li><li>Verify backups before recovery.</li><li>Require human approval for sensitive actions.</li><li>Record changes and review them.</li></ul></section>
+<section class="panel"><label>Security observation / event</label><textarea id="event"></textarea><button onclick="add()">Record Event</button><h2>Event History</h2><div id="list"></div></section></main><footer>FH NETWORK · LOCAL PROTOTYPE · HUMAN APPROVAL FIRST</footer><script>"use strict";const KEY="FH_SECURITY_V1_DATA";let db;try{db=JSON.parse(localStorage.getItem(KEY))||{events:[],policies:["Preserve originals","Manual approval required","Verify backups","Use least privilege"]}}catch(e){db={events:[],policies:[]}}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function add(){const v=event.value.trim();if(!v){alert("Enter an observation.");return}db.events.unshift({event:v,time:new Date().toLocaleString(),status:"RECORDED"});event.value="";save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){alert("Storage unavailable.")}}
+function render(){list.innerHTML=db.events.map(x=>'<div class="item"><b>'+esc(x.status)+'</b><p>'+esc(x.event)+'</p><small>'+esc(x.time)+'</small></div>').join("")||'<p class="muted">No events recorded.</p>'}
+render();</script></body></html>
