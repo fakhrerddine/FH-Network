@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FH Temporary Memory V1.0</title>
+<style>
+:root{--bg:#081426;--panel:#11243c;--gold:#d6b56d;--text:#e8edf5;--muted:#9eb0c5;--green:#55c99a;--red:#ed7777}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;background:#0d1d32;border-bottom:2px solid var(--gold)}
+h1,h2{color:var(--gold)}
+header p{color:var(--muted)}
+main{width:min(950px,94%);margin:25px auto}
+.panel{background:var(--panel);border:1px solid #29425e;border-radius:11px;padding:18px;margin-bottom:16px}
+input,textarea{width:100%;padding:11px;margin:7px 0 13px;background:#09182a;color:white;border:1px solid #38516c;border-radius:7px}
+textarea{min-height:100px}
+label{font-size:13px;color:var(--muted)}
+button{padding:10px 14px;margin:4px;border:0;border-radius:7px;background:var(--gold);color:#102039;font-weight:bold;cursor:pointer}
+button.approve{background:#277c60;color:white}
+button.reject{background:#743d49;color:white}
+button.secondary{background:#29445f;color:white}
+.card{background:#09182a;border:1px solid #29425e;border-radius:8px;padding:14px;margin:10px 0}
+.card h3{color:var(--gold);margin-top:0}
+.card p{white-space:pre-wrap;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#09182a;padding:15px;border-radius:8px}
+.stat strong{display:block;color:var(--green);font-size:25px;margin-top:8px}
+.small{font-size:12px;color:var(--muted)}
+#message{color:var(--green)}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>FH TEMPORARY MEMORY</h1>
+<p>Temporary Memory Management — Version 1.0</p>
+</header>
+<main>
+<section class="panel">
+<h2>01 — Temporary Memory Overview</h2>
+<div class="stats">
+<div class="stat">Pending Records<strong id="pendingCount">0</strong></div>
+<div class="stat">Approved Records<strong id="approvedCount">0</strong></div>
+<div class="stat">Rejected Records<strong id="rejectedCount">0</strong></div>
+</div>
+</section>
+<section class="panel">
+<h2>02 — Add Temporary Memory</h2>
+<label for="title">Memory title</label>
+<input id="title" maxlength="150" placeholder="Enter memory title">
+<label for="content">Memory content</label>
+<textarea id="content" maxlength="10000" placeholder="Enter temporary information"></textarea>
+<button onclick="addMemory()">Save Temporary Memory</button>
+<p id="message" class="small"></p>
+</section>
+<section class="panel">
+<h2>03 — Pending Review</h2>
+<input id="search" placeholder="Search temporary records..." oninput="render()">
+<div id="pendingList"></div>
+</section>
+<section class="panel">
+<h2>04 — Decision History</h2>
+<div id="history"></div>
+</section>
+<section class="panel">
+<h2>05 — Export</h2>
+<button class="secondary" onclick="exportData()">Export Temporary Memory JSON</button>
+<p class="small">This page stores data locally in this browser. Export backups regularly.</p>
+</section>
+</main>
+<footer>FH NETWORK © 2026 — TEMPORARY MEMORY V1.0</footer>
+<script>
+"use strict";
+const KEY="FH_MEMORY_SYSTEM_V1";
+function loadData(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(!raw)return {temporary:[],permanent:[],logs:[]};
+  const db=JSON.parse(raw);
+  if(!db||typeof db!=="object"||Array.isArray(db))throw Error("Invalid data");
+  if(!Array.isArray(db.temporary))db.temporary=[];
+  if(!Array.isArray(db.permanent))db.permanent=[];
+  if(!Array.isArray(db.logs))db.logs=[];
+  return db;
+ }catch(e){
+  document.getElementById("message").textContent="Cannot read memory data. Existing data was not overwritten.";
+  return null;
+ }
+}
+function saveData(db){
+ try{localStorage.setItem(KEY,JSON.stringify(db));return true;}
+ catch(e){alert("Storage unavailable or full. Data was not saved.");return false;}
+}
+function addMemory(){
+ const title=document.getElementById("title").value.trim();
+ const content=document.getElementById("content").value.trim();
+ if(!title||!content){alert("Enter title and content.");return;}
+ const db=loadData();if(!db)return;
+ const record={id:"FH-TEMP-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),title,content,createdAt:new Date().toISOString(),status:"PENDING"};
+ db.temporary.push(record);
+ db.logs.push({action:"TEMPORARY_MEMORY_ADDED",id:record.id,date:new Date().toISOString()});
+ if(!saveData(db))return;
+ document.getElementById("title").value="";
+ document.getElementById("content").value="";
+ document.getElementById("message").textContent="Temporary memory saved.";
+ render();
+}
+function decide(id,decision){
+ const db=loadData();if(!db)return;
+ const index=db.temporary.findIndex(x=>x.id===id);if(index<0)return;
+ const record=db.temporary[index];if(record.status!=="PENDING")return;
+ if(decision==="APPROVED"){
+  if(!confirm("Transfer this record to Permanent Memory?"))return;
+  db.permanent.push({...record,status:"PERMANENT",approvedAt:new Date().toISOString()});
+  db.temporary.splice(index,1);
+  db.logs.push({action:"MEMORY_APPROVED_AND_TRANSFERRED",id,date:new Date().toISOString()});
+ }else{
+  if(!confirm("Reject this temporary memory record?"))return;
+  record.status="REJECTED";record.rejectedAt=new Date().toISOString();
+  db.logs.push({action:"MEMORY_REJECTED",id,date:new Date().toISOString()});
+ }
+ if(saveData(db)){
+  document.getElementById("message").textContent=decision==="APPROVED"?"Transferred to permanent memory.":"Record rejected.";
+  render();
+ }
+}
+function render(){
+ const db=loadData();if(!db)return;
+ const pending=document.getElementById("pendingList"),history=document.getElementById("history");
+ pending.replaceChildren();history.replaceChildren();
+ const query=document.getElementById("search").value.trim().toLowerCase();
+ const records=db.temporary.filter(x=>String(x.title||"").toLowerCase().includes(query)||String(x.content||"").toLowerCase().includes(query));
+ document.getElementById("pendingCount").textContent=db.temporary.filter(x=>x.status==="PENDING").length;
+ document.getElementById("approvedCount").textContent=db.logs.filter(x=>x.action==="MEMORY_APPROVED_AND_TRANSFERRED").length;
+ document.getElementById("rejectedCount").textContent=db.logs.filter(x=>x.action==="MEMORY_REJECTED").length;
+ records.slice().reverse().forEach(record=>{
+  const card=document.createElement("div");card.className="card";
+  const heading=document.createElement("h3");heading.textContent=record.title||"Untitled";
+  const body=document.createElement("p");body.textContent=record.content||"";
+  const date=document.createElement("div");date.className="small";date.textContent="Created: "+record.createdAt;
+  card.append(heading,body,date);
+  if(record.status==="PENDING"){
+   const approve=document.createElement("button");approve.className="approve";approve.textContent="Approve → Permanent";approve.onclick=()=>decide(record.id,"APPROVED");
+   const reject=document.createElement("button");reject.className="reject";reject.textContent="Reject";reject.onclick=()=>decide(record.id,"REJECTED");
+   card.append(approve,reject);
+  }else{const status=document.createElement("p");status.className="small";status.textContent="Status: "+record.status;card.append(status);}
+  pending.append(card);
+ });
+ const decisions=db.logs.filter(x=>x.action==="MEMORY_APPROVED_AND_TRANSFERRED"||x.action==="MEMORY_REJECTED").slice().reverse();
+ if(!decisions.length)history.textContent="No decisions recorded.";
+ else decisions.forEach(item=>{const line=document.createElement("p");line.className="small";line.textContent=item.action+" — "+item.id+" — "+item.date;history.append(line);});
+}
+function exportData(){
+ const db=loadData();if(!db)return;
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="FH-Temporary-Memory-Backup.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+render();
+</script>
+</body>
+</html>
