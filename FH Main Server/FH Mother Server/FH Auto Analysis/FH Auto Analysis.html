@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FH Auto Analysis V1.0</title><style>
+:root{--bg:#081426;--panel:#11243c;--panel2:#0b1b30;--gold:#d6b56d;--text:#e8edf5;--muted:#9eb0c5;--green:#55c99a;--red:#ed7777;--line:#29425e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+header{padding:22px;background:#0d1d32;border-bottom:2px solid var(--gold)}h1,h2{color:var(--gold);margin:0 0 8px}
+header p{color:var(--muted);margin:0}.wrap{width:min(1050px,94%);margin:24px auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:18px;margin:15px 0}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;background:#09182a;color:white;border:1px solid #38516c;border-radius:7px;margin:4px 0 10px;font:inherit}
+textarea{min-height:90px;resize:vertical}button,.btn{padding:10px 14px;margin:4px;border:0;border-radius:7px;background:var(--gold);color:#102039;font-weight:bold;cursor:pointer}
+button.secondary{background:#29445f;color:white}button.good{background:#277c60;color:white}button.bad{background:#743d49;color:white}
+.note{background:#302b1e;border:1px solid #65552e;color:#e9d69c;border-radius:8px;padding:12px;line-height:1.5}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:13px;margin:10px 0}
+.item p{white-space:pre-wrap;line-height:1.5}.muted,small{color:var(--muted)}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:var(--panel2);padding:12px;border-radius:8px;min-width:130px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold)}
+a{color:var(--gold)}footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}
+</style></head><body><header><h1>FH Auto Analysis V1.0</h1><p>File metadata review and classification</p></header><main class="wrap"><section class="panel"><div class="note">This module reads file names, extensions and sizes only. It does not open or upload file contents, move files, or delete anything.</div>
+<label>Select files for metadata analysis</label><input id="files" type="file" multiple>
+<button onclick="analyse()">Analyse Metadata</button><button class="secondary" onclick="exportReport()">Export JSON Report</button></section>
+<section class="panel"><div class="stats"><div class="stat">Files: <strong id="count">0</strong></div><div class="stat">Total size: <strong id="size">0 B</strong></div></div><div id="results"></div></section></main><footer>FH NETWORK · LOCAL PROTOTYPE · HUMAN APPROVAL FIRST</footer><script>"use strict";
+let report=[];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function category(ext){if(/^(pdf|docx?|txt|rtf|odt|xlsx?|csv|pptx?)$/.test(ext))return"DOCUMENT";if(/^(jpg|jpeg|png|gif|webp|bmp|svg)$/.test(ext))return"IMAGE";if(/^(mp4|mov|avi|mkv|webm)$/.test(ext))return"VIDEO";if(/^(mp3|wav|ogg|m4a|flac)$/.test(ext))return"AUDIO";if(/^(zip|rar|7z|tar|gz)$/.test(ext))return"ARCHIVE";return"OTHER"}
+function fmt(n){if(n<1024)return n+" B";if(n<1048576)return(n/1024).toFixed(1)+" KB";return(n/1048576).toFixed(2)+" MB"}
+function analyse(){const fs=[...document.getElementById("files").files];report=fs.map(f=>{const ext=(f.name.split(".").pop()||"").toLowerCase();return{name:f.name,extension:ext,size:f.size,category:category(ext),lastModified:f.lastModified?new Date(f.lastModified).toISOString():null}});document.getElementById("count").textContent=report.length;document.getElementById("size").textContent=fmt(report.reduce((a,x)=>a+x.size,0));document.getElementById("results").innerHTML=report.length?'<table><tr><th>Name</th><th>Type</th><th>Size</th><th>Category</th></tr>'+report.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.extension)+'</td><td>'+fmt(x.size)+'</td><td>'+x.category+'</td></tr>').join("")+'</table>':'<p class="muted">No files selected.</p>'}
+function exportReport(){const b=new Blob([JSON.stringify({createdAt:new Date().toISOString(),records:report},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FH-Auto-Analysis-Report.json";a.click();URL.revokeObjectURL(a.href)}</script></body></html>
