@@ -182,6 +182,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
  <h2>Memory Center</h2><p class="sub">Notes and project knowledge synchronized to your account.</p>
  <div class="section"><div class="module"><div><h3>FH Memory System</h3><p class="small">Temporary and Permanent Memory prototype is available.</p></div><a href="FH%20Main%20Server/FH%20Memory%20System/FH%20Memory%20System.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
  <div class="section"><h3>New Memory Record</h3><label>Memory title</label><input id="memoryTitle" placeholder="Title"><label>Content</label><textarea id="memoryContent" placeholder="Write information to keep..."></textarea><div class="row"><div><label>Memory type</label><select id="memoryType"><option>Temporary</option><option>Permanent</option></select></div><div><label>Category</label><input id="memoryCategory" placeholder="Project, idea, reference..."></div></div><button class="action primary" onclick="addMemory()">Save Memory</button><div id="memoryList"></div></div>
+ <div class="section"><h3>FH Memory System · Account Cloud Records</h3><p class="small">Read-only view of Temporary Memory, Permanent Memory and Decision History saved by FH Memory System V1.1. These records remain in their separate <code>memory_system</code> cloud record and are not overwritten by dashboard memory entries.</p><div id="memorySystemList"><p class="empty">Loading cloud memory records…</p></div></div>
 </section>
 
 <section class="page" id="security">
@@ -239,6 +240,7 @@ const CATEGORIES = ["tasks","data","memory","backups","approvals","logs","analys
 const blankData = {tasks:[],data:[],memory:[],backups:[],approvals:[],logs:[],analysis:[],security:[],network:[],duplicates:[]};
 
 let db = clone(blankData);
+let memorySystemRecords = {temporary:[],permanent:[],logs:[],history:[]};
 let supabaseClient = null;
 let currentUser = null;
 let authMode = "login";
@@ -327,6 +329,7 @@ async function handleSession(user){
  currentUser=user;
  if(accountChanged){
   db=loadData(user.id);
+  memorySystemRecords={temporary:[],permanent:[],logs:[],history:[]};
   cloudReady=false;
   lastSyncedUser=null;
   updateDashboard();
@@ -413,6 +416,9 @@ async function syncFromCloud(initial=false){
    .eq("user_id",userId);
   if(error)throw error;
   if(currentUser?.id!==userId)return;
+  const memoryRows=(rows||[]).filter(r=>r.record_type==="memory_system");
+  const memoryPayload=memoryRows.length===1&&memoryRows[0].content&&typeof memoryRows[0].content==="object"?memoryRows[0].content:{};
+  memorySystemRecords={temporary:Array.isArray(memoryPayload.temporary)?memoryPayload.temporary:[],permanent:Array.isArray(memoryPayload.permanent)?memoryPayload.permanent:[],logs:Array.isArray(memoryPayload.logs)?memoryPayload.logs:[],history:Array.isArray(memoryPayload.history)?memoryPayload.history:[]};
   const localSnapshot=clone(db);
   const next=clone(blankData);
   next.duplicates=clone(localSnapshot.duplicates);
@@ -558,7 +564,17 @@ function renderRows(items,fields){
 }
 function renderTasks(){document.getElementById("taskList").innerHTML=renderRows(db.tasks,[{label:"Task",key:"title"},{label:"Priority",key:"priority"},{label:"Status",key:"status"},{label:"Created",key:"time"}]);}
 function renderData(){document.getElementById("dataList").innerHTML=renderRows(db.data,[{label:"Name",key:"name"},{label:"Category",key:"category"},{label:"Notes",key:"notes"},{label:"Date",key:"time"}]);}
-function renderMemory(){document.getElementById("memoryList").innerHTML=renderRows(db.memory,[{label:"Title",key:"title"},{label:"Type",key:"type"},{label:"Category",key:"category"},{label:"Date",key:"time"}]);}
+function renderMemory(){
+ document.getElementById("memoryList").innerHTML=renderRows(db.memory,[{label:"Title",key:"title"},{label:"Type",key:"type"},{label:"Category",key:"category"},{label:"Date",key:"time"}]);
+ const target=document.getElementById("memorySystemList");
+ if(!target)return;
+ const groups=[
+  {title:"Temporary Memory · Cloud",items:memorySystemRecords.temporary,fields:[{label:"Title",key:"title"},{label:"Content",key:"content"},{label:"Status",key:"status"},{label:"Created",key:"createdAt"}]},
+  {title:"Permanent Memory · Cloud",items:memorySystemRecords.permanent,fields:[{label:"Title",key:"title"},{label:"Content",key:"content"},{label:"Approved",render:m=>m.approvedAt||m.approved||""}]},
+  {title:"Decision History · Cloud",items:memorySystemRecords.history,fields:[{label:"Decision",key:"action"},{label:"Title",key:"title"},{label:"Time",render:m=>m.time||m.date||""}]}
+ ];
+ target.innerHTML=groups.map(g=>'<div class="section"><h3>'+g.title+'</h3>'+renderRows(g.items,g.fields)+'</div>').join("");
+}
 function renderBackups(){document.getElementById("backupList").innerHTML=renderRows(db.backups,[{label:"Plan",key:"name"},{label:"Destination",key:"destination"},{label:"Date",key:"time"}]);}
 function renderNotes(type,target){document.getElementById(target).innerHTML=renderRows(db[type],[{label:"Note",key:"text"},{label:"Date",key:"time"}]);}
 function renderApprovals(){
@@ -581,7 +597,7 @@ function renderDuplicates(){
 function updateDashboard(){
  document.getElementById("statTasks").textContent=db.tasks.length;
  document.getElementById("statData").textContent=db.data.length;
- document.getElementById("statMemory").textContent=db.memory.length;
+ document.getElementById("statMemory").textContent=db.memory.length+memorySystemRecords.temporary.length+memorySystemRecords.permanent.length;
  document.getElementById("statApprovals").textContent=db.approvals.filter(x=>x.status==="Pending").length;
  document.getElementById("statDuplicates").textContent=db.duplicates.length;
 }
