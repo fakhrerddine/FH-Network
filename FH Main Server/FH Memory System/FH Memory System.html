@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FH Memory System V1.0</title><style>
+:root{--bg:#081426;--panel:#11243c;--panel2:#0b1b30;--gold:#d6b56d;--text:#e8edf5;--muted:#9eb0c5;--green:#55c99a;--red:#ed7777;--line:#29425e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+header{padding:22px;background:#0d1d32;border-bottom:2px solid var(--gold)}h1,h2{color:var(--gold);margin:0 0 8px}
+header p{color:var(--muted);margin:0}.wrap{width:min(1050px,94%);margin:24px auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:18px;margin:15px 0}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;background:#09182a;color:white;border:1px solid #38516c;border-radius:7px;margin:4px 0 10px;font:inherit}
+textarea{min-height:90px;resize:vertical}button,.btn{padding:10px 14px;margin:4px;border:0;border-radius:7px;background:var(--gold);color:#102039;font-weight:bold;cursor:pointer}
+button.secondary{background:#29445f;color:white}button.good{background:#277c60;color:white}button.bad{background:#743d49;color:white}
+.note{background:#302b1e;border:1px solid #65552e;color:#e9d69c;border-radius:8px;padding:12px;line-height:1.5}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:13px;margin:10px 0}
+.item p{white-space:pre-wrap;line-height:1.5}.muted,small{color:var(--muted)}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:var(--panel2);padding:12px;border-radius:8px;min-width:130px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold)}
+a{color:var(--gold)}footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}
+</style></head><body><header><h1>FH Memory System V1.0</h1><p>Temporary Memory · Permanent Memory · Decision History</p></header><main class="wrap"><section class="panel"><div class="note">Records are stored in this browser under FH_MEMORY_SYSTEM_V1. Keep a separate export as backup. This page does not sync automatically to other devices.</div>
+<label>Memory title</label><input id="title" placeholder="Title"><label>Memory content</label><textarea id="content"></textarea><button onclick="add()">Save to Temporary Memory</button></section>
+<section class="panel"><h2>Temporary Memory</h2><div id="temporary"></div></section>
+<section class="panel"><h2>Permanent Memory</h2><div id="permanent"></div></section>
+<section class="panel"><h2>Decision History</h2><div id="history"></div><button class="secondary" onclick="exportData()">Export Memory JSON</button></section></main><footer>FH NETWORK · LOCAL PROTOTYPE · HUMAN APPROVAL FIRST</footer><script>"use strict";const KEY="FH_MEMORY_SYSTEM_V1";function fresh(){return{temporary:[],permanent:[],history:[]}}let db;try{db=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){db=fresh()}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){alert("Browser storage unavailable or full.")}}
+function add(){const t=title.value.trim(),c=content.value.trim();if(!t||!c){alert("Enter a title and content.");return}db.temporary.unshift({id:"mem-"+Date.now(),title:t,content:c,created:new Date().toLocaleString()});db.history.unshift({action:"CREATED_TEMPORARY",title:t,time:new Date().toLocaleString()});title.value="";content.value="";save()}
+function decide(id,ok){const i=db.temporary.findIndex(x=>x.id===id);if(i<0)return;const m=db.temporary[i];if(!confirm(ok?"Move this record to Permanent Memory?":"Reject this temporary record?"))return;db.temporary.splice(i,1);if(ok){m.approved=new Date().toLocaleString();db.permanent.unshift(m)}db.history.unshift({action:ok?"APPROVED_PERMANENT":"REJECTED",title:m.title,time:new Date().toLocaleString()});save()}
+function render(){temporary.innerHTML=db.temporary.map(m=>'<div class="item"><b>'+esc(m.title)+'</b><p>'+esc(m.content)+'</p><small>'+esc(m.created)+'</small><br><button class="good" onclick="decide(\''+esc(m.id)+'\',true)">Approve to Permanent</button><button class="bad" onclick="decide(\''+esc(m.id)+'\',false)">Reject</button></div>').join("")||'<p class="muted">No temporary records.</p>';permanent.innerHTML=db.permanent.map(m=>'<div class="item"><b>'+esc(m.title)+'</b><p>'+esc(m.content)+'</p><small>Approved: '+esc(m.approved||"")+'</small></div>').join("")||'<p class="muted">No permanent records.</p>';history.innerHTML=db.history.map(x=>'<div class="item">'+esc(x.action)+' · '+esc(x.title)+'<br><small>'+esc(x.time)+'</small></div>').join("")||'<p class="muted">No decisions yet.</p>'}
+function exportData(){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="FH-Memory-Backup.json";a.click();URL.revokeObjectURL(u)}
+render();</script></body></html>
