@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FH Network | Master Dashboard V2.1</title>
+<title>FH Network | Master Dashboard V2.2</title>
 <style>
 :root{
   --bg:#07111f;--panel:#101f33;--panel2:#142943;--gold:#d8b45c;
@@ -97,7 +97,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
  <div class="brand">
   <div>
    <h1>✦ FH NETWORK</h1>
-   <p>MASTER CONTROL DASHBOARD · VERSION 2.1 · CLOUD SYNC</p>
+   <p>MASTER CONTROL DASHBOARD · VERSION 2.2 · CLOUD SYNC</p>
   </div>
   <div id="accountBar">
    <span class="status" id="connectionStatus">CHECKING CONNECTION…</span>
@@ -133,6 +133,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
   <div class="card"><h3>Data Records</h3><div class="big" id="statData">0</div><div class="small">Metadata records</div></div>
   <div class="card"><h3>Memory Records</h3><div class="big" id="statMemory">0</div><div class="small">Memory entries</div></div>
   <div class="card"><h3>Pending Approvals</h3><div class="big" id="statApprovals">0</div><div class="small">Awaiting your decision</div></div>
+  <div class="card"><h3>Archived Duplicates</h3><div class="big" id="statDuplicates">0</div><div class="small">Preserved for review</div></div>
  </div>
  <div class="section">
   <h3>System Connection Status</h3>
@@ -156,19 +157,19 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 
 <section class="page" id="server">
  <h2>FH Mother Server</h2><p class="sub">Main server module and system coordination.</p>
- <div class="section"><div class="module"><div><h3>Mother Server Module</h3><p class="small">Existing local HTML module.</p></div><a href="../FH Main Server/FH Mother Server/FH Mother Server.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>Mother Server Module</h3><p class="small">Existing local HTML module.</p></div><a href="FH%20Mother%20Server.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
  <div class="section"><h3>Server Readiness</h3><p><span class="tag warn">Local Agent not connected</span></p><p class="small">The hosted database is separate from a computer-control agent. Do not expose Windows directly to the internet.</p></div>
 </section>
 
 <section class="page" id="intelligence">
  <h2>Intelligence Center</h2><p class="sub">Analysis tools and decision support.</p>
- <div class="section"><div class="module"><div><h3>FH Auto Analysis</h3><p class="small">Existing analysis interface.</p></div><a href="../FH Main Server/FH Mother Server/FH Auto Analysis/FH Auto Analysis.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Auto Analysis</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>Analysis Notes</h3><label>New analysis note</label><textarea id="analysisNote" placeholder="Write an analysis note..."></textarea><button class="action primary" onclick="addNote('analysis')">Save Note</button><div id="analysisList"></div></div>
 </section>
 
 <section class="page" id="data">
  <h2>Data Management</h2><p class="sub">Register and organize file information.</p>
- <div class="section"><div class="module"><div><h3>FH Data Management Engine</h3><p class="small">Existing local module.</p></div><a href="../FH Main Server/FH Data Management Engine/FH Data Management Engine.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Data Management Engine</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>Register Data Record</h3><div class="row"><div><label>Record name</label><input id="dataName" placeholder="File or record name"></div><div><label>Category</label><input id="dataCategory" placeholder="Documents, images..."></div></div><label>Notes</label><textarea id="dataNotes" placeholder="Description or location (optional)"></textarea><button class="action primary" onclick="addData()">Save Record</button><div id="dataList"></div></div>
 </section>
 
@@ -179,20 +180,20 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 
 <section class="page" id="memory">
  <h2>Memory Center</h2><p class="sub">Notes and project knowledge synchronized to your account.</p>
- <div class="section"><div class="module"><div><h3>FH Memory System</h3><p class="small">Existing memory module in Main Server.</p></div><a href="../FH Main Server/FH Memory System/FH Memory System.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Memory System</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>New Memory Record</h3><label>Memory title</label><input id="memoryTitle" placeholder="Title"><label>Content</label><textarea id="memoryContent" placeholder="Write information to keep..."></textarea><div class="row"><div><label>Memory type</label><select id="memoryType"><option>Temporary</option><option>Permanent</option></select></div><div><label>Category</label><input id="memoryCategory" placeholder="Project, idea, reference..."></div></div><button class="action primary" onclick="addMemory()">Save Memory</button><div id="memoryList"></div></div>
 </section>
 
 <section class="page" id="security">
  <h2>Security Center</h2><p class="sub">Security policy, event notes and safe operation.</p>
- <div class="section"><div class="module"><div><h3>FH Security Module</h3><p class="small">Existing local security interface.</p></div><a href="../FH Security/FH SECURITY.HTML" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Security Module</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>Security Status</h3><p><span class="tag warn">Protection scan not connected</span></p><p class="small">This dashboard is not antivirus software and does not inspect your computer or network.</p><label>Security event / observation</label><textarea id="securityNote" placeholder="Describe an event or observation..."></textarea><button class="action primary" onclick="addNote('security')">Save Event</button><div id="securityList"></div></div>
 </section>
 
 <section class="page" id="network">
  <h2>Network Center</h2><p class="sub">Connection planning and network module links.</p>
- <div class="section"><div class="module"><div><h3>FH Dispatch Engine</h3><p class="small">Existing local module.</p></div><a href="../FH Main Server/FH Dispatch Engine/FH Dispatch Engine.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
- <div class="section"><div class="module"><div><h3>FH Core Engines</h3><p class="small">Existing local module.</p></div><a href="../FH Main Server/FH Core Engines/FH Core Engines.html" target="_blank" rel="noopener">Open Module ↗</a></div></div>
+ <div class="section"><div class="module"><div><h3>FH Dispatch Engine</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
+ <div class="section"><div class="module"><div><h3>FH Core Engines</h3><p class="small">Module source is not present in the published repository yet.</p></div><span class="tag warn">Not uploaded</span></div></div>
  <div class="section"><h3>Network Notes</h3><label>Connection or network note</label><textarea id="networkNote" placeholder="Add a network note..."></textarea><button class="action primary" onclick="addNote('network')">Save Note</button><div id="networkList"></div></div>
 </section>
 
@@ -203,7 +204,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 </section>
 
 <section class="page" id="modules">
- <h2>All Modules</h2><p class="sub">Available local modules and future components.</p><div id="moduleList"></div>
+ <h2>All Modules</h2><p class="sub">Published modules and components awaiting upload. Only working links are shown as available.</p><div id="moduleList"></div>
 </section>
 
 <section class="page" id="approvals">
@@ -215,28 +216,29 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 <section class="page" id="reports">
  <h2>Reports & Logs</h2><p class="sub">Dashboard activity and exportable records.</p>
  <div class="section"><h3>Activity Log</h3><button class="action" onclick="renderLogs()">Refresh</button><button class="action primary" onclick="exportBackup()">Export JSON Backup</button><div id="logList"></div></div>
+ <div class="section"><h3>Duplicate Records</h3><p class="small">Repeated records are isolated here for review. No duplicate item is silently discarded.</p><div id="duplicateList"></div></div>
 </section>
 
 <section class="page" id="settings">
  <h2>Settings</h2><p class="sub">Dashboard preferences and data management.</p>
- <div class="section"><h3>Project Information</h3><p>Project: FH Network</p><p>Dashboard: Version 2.1</p><p>Storage: Browser cache + Supabase account database</p><p>Backend: Supabase Auth + Database</p><p>Local Agent: Not connected</p></div>
+ <div class="section"><h3>Project Information</h3><p>Project: FH Network</p><p>Dashboard: Version 2.2</p><p>Storage: Browser cache + Supabase account database</p><p>Backend: Supabase Auth + Database</p><p>Local Agent: Not connected</p></div>
  <div class="section"><h3>Cloud Synchronization</h3><p class="small">Use Sync Now to synchronize the current account. Initial sign-in merges local browser records with cloud records instead of replacing them.</p><button class="action primary" onclick="syncNow()">Sync Now</button><p id="syncDetails" class="small"></p></div>
  <div class="section"><h3>Import Existing Backup</h3><p class="small">Choose a JSON backup previously exported from this dashboard. Import merges records with the current account after confirmation.</p><input type="file" id="importFile" accept=".json,application/json"><button class="action primary" onclick="importBackup()">Import Backup</button></div>
- <div class="section"><h3>Data Reset</h3><div class="notice">Reset clears the dashboard records for this account after confirmation. Export a backup first if you need to keep them.</div><button class="action" onclick="resetData()">Clear Dashboard Records</button></div>
+ <div class="section"><h3>Data Protection</h3><div class="notice">The one-click destructive reset has been removed. Dashboard records are not automatically cleared. Export a backup before making account or database changes.</div></div>
 </section>
 
-<footer>FH NETWORK · MASTER DASHBOARD V2.1 · SUPABASE AUTH + CLOUD RECORD SYNC</footer>
+<footer>FH NETWORK · MASTER DASHBOARD V2.2 · SUPABASE AUTH + CLOUD RECORD SYNC</footer>
 </main>
 </div>
 
 <script>
 const SUPABASE_URL = "https://mipqgnxifnbaltqwsmea.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cG84Z_7zhNzGocyZ8pqtPQ_uLApl7eZ";
-const STORE_KEY = "FH_NETWORK_MASTER_V2";
+const STORE_KEY_PREFIX = "FH_NETWORK_MASTER_V3:";
 const CATEGORIES = ["tasks","data","memory","backups","approvals","logs","analysis","security","network"];
-const blankData = {tasks:[],data:[],memory:[],backups:[],approvals:[],logs:[],analysis:[],security:[],network:[]};
+const blankData = {tasks:[],data:[],memory:[],backups:[],approvals:[],logs:[],analysis:[],security:[],network:[],duplicates:[]};
 
-let db = loadData();
+let db = clone(blankData);
 let supabaseClient = null;
 let currentUser = null;
 let authMode = "login";
@@ -245,20 +247,27 @@ let syncing = false;
 let lastSyncedUser = null;
 let saveTimer = null;
 
-function loadData(){
+function loadData(userId){
+ if(!userId)return clone(blankData);
  try{
-  const saved=localStorage.getItem(STORE_KEY);
+  const saved=localStorage.getItem(STORE_KEY_PREFIX+userId);
   if(!saved)return clone(blankData);
   const parsed=JSON.parse(saved);
   const result=clone(blankData);
   CATEGORIES.forEach(k=>{if(Array.isArray(parsed[k]))result[k]=parsed[k];});
+  if(Array.isArray(parsed.duplicates))result.duplicates=parsed.duplicates;
   return result;
- }catch(e){return clone(blankData);}
+ }catch(e){console.error("Account cache read failed",e);return clone(blankData);}
 }
 function clone(obj){return JSON.parse(JSON.stringify(obj));}
-function localSave(){
- try{localStorage.setItem(STORE_KEY,JSON.stringify(db));}
+function localSaveFor(userId,data){
+ if(!userId)return;
+ try{localStorage.setItem(STORE_KEY_PREFIX+userId,JSON.stringify(data));}
  catch(e){console.error("Local storage error",e);alert("Could not save in this browser. Export a backup and check available storage.");}
+}
+function localSave(){
+ if(!currentUser)return;
+ localSaveFor(currentUser.id,db);
 }
 function saveData(){
  localSave();
@@ -305,7 +314,7 @@ function initSupabase(){
  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
  supabaseClient.auth.onAuthStateChange((event,session)=>{
   if(session&&session.user){handleSession(session.user);}
-  else if(event==="SIGNED_OUT"){currentUser=null;cloudReady=false;lastSyncedUser=null;setStatus("SIGNED OUT");showAuthGate(true);}
+  else if(event==="SIGNED_OUT"){currentUser=null;cloudReady=false;lastSyncedUser=null;db=clone(blankData);updateDashboard();renderAll();setStatus("SIGNED OUT");showAuthGate(true);}
  });
  supabaseClient.auth.getSession().then(({data,error})=>{
   if(error){setStatus("AUTH CHECK ERROR");setAuthMessage(error.message);return;}
@@ -314,7 +323,15 @@ function initSupabase(){
  }).catch(error=>{setStatus("CONNECTION ERROR");setAuthMessage(error.message);});
 }
 async function handleSession(user){
+ const accountChanged=currentUser?.id!==user.id;
  currentUser=user;
+ if(accountChanged){
+  db=loadData(user.id);
+  cloudReady=false;
+  lastSyncedUser=null;
+  updateDashboard();
+  renderAll();
+ }
  document.getElementById("accountEmail").textContent=user.email||"Signed in";
  showAuthGate(false);
  if(lastSyncedUser===user.id||syncing)return;
@@ -345,62 +362,130 @@ async function signOutUser(){
  if(!supabaseClient)return;
  const {error}=await supabaseClient.auth.signOut();
  if(error){alert("Sign out failed: "+error.message);return;}
- currentUser=null;cloudReady=false;lastSyncedUser=null;
- setStatus("SIGNED OUT");showAuthGate(true);
+ currentUser=null;cloudReady=false;lastSyncedUser=null;db=clone(blankData);
+ updateDashboard();renderAll();setStatus("SIGNED OUT");showAuthGate(true);
 }
-function mergeArrays(cloudItems,localItems){
- const result=[];const seen=new Set();
- [...(Array.isArray(cloudItems)?cloudItems:[]),...(Array.isArray(localItems)?localItems:[])].forEach(item=>{
-  const key=JSON.stringify(item);
-  if(!seen.has(key)){seen.add(key);result.push(item);}
+function duplicateKey(type,item,copyNumber=2){return type+"|"+String(item&&item.id||"no-id")+"|"+JSON.stringify(item)+"|copy:"+copyNumber;}
+function addDuplicate(type,item,reason,copyNumber=2,target=db.duplicates){
+ const key=duplicateKey(type,item,copyNumber);
+ if(target.some(d=>d.archiveKey===key))return;
+ target.unshift({id:makeId(),archiveKey:key,recordType:type,duplicateOfId:String(item&&item.id||""),copyNumber,item:clone(item),reason,detectedAt:timestamp()});
+}
+function isolateDuplicates(type,items,source="cloud",archive=db.duplicates){
+ const result=[],idCounts=new Map(),valueCounts=new Map();
+ (Array.isArray(items)?items:[]).forEach(item=>{
+  const id=item&&item.id!=null?String(item.id):"";
+  if(id){
+   const count=(idCounts.get(id)||0)+1;idCounts.set(id,count);
+   if(count>1){addDuplicate(type,item,"Repeated ID found in "+source+" data",count,archive);return;}
+   result.push(item);
+  }else{
+   const key=JSON.stringify(item),count=(valueCounts.get(key)||0)+1;valueCounts.set(key,count);
+   if(count>1){addDuplicate(type,item,"Repeated identical record found in "+source+" data",count,archive);return;}
+   result.push(item);
+  }
+ });
+ return result;
+}
+function mergeArrays(existingItems,incomingItems,type="unknown",archive=db.duplicates){
+ const result=[],byId=new Map(),seenNoId=new Set();
+ [...(Array.isArray(existingItems)?existingItems:[]),...(Array.isArray(incomingItems)?incomingItems:[])].forEach(item=>{
+  const id=item&&item.id!=null?String(item.id):"";
+  if(id){
+   if(byId.has(id)){
+    if(JSON.stringify(byId.get(id))!==JSON.stringify(item))addDuplicate(type,item,"Conflicting record with an existing ID",2,archive);
+    return;
+   }
+   byId.set(id,item);result.push(item);
+  }else{
+   const key=JSON.stringify(item);if(seenNoId.has(key))return;seenNoId.add(key);result.push(item);
+  }
  });
  return result;
 }
 async function syncFromCloud(initial=false){
  if(!supabaseClient||!currentUser||syncing)return;
  syncing=true;setStatus("SYNCING…");
+ const userId=currentUser.id;
  try{
   const {data:rows,error}=await supabaseClient.from("fh_records")
-   .select("record_type,content,updated_at")
-   .eq("user_id",currentUser.id);
+   .select("id,record_type,title,content,updated_at")
+   .eq("user_id",userId);
   if(error)throw error;
-  const cloudRows=rows||[];
-  const cloudHasRows=cloudRows.length>0;
+  if(currentUser?.id!==userId)return;
+  const localSnapshot=clone(db);
   const next=clone(blankData);
+  next.duplicates=clone(localSnapshot.duplicates);
+  let hasDuplicateCloudRows=false;
   CATEGORIES.forEach(type=>{
-   const row=cloudRows.find(r=>r.record_type===type);
-   const cloudItems=row&&row.content&&Array.isArray(row.content.items)?row.content.items:[];
-   next[type]=initial?mergeArrays(cloudItems,db[type]):(cloudHasRows?clone(cloudItems):clone(db[type]));
+   const typeRows=(rows||[]).filter(r=>r.record_type===type);
+   if(typeRows.length>1)hasDuplicateCloudRows=true;
+   let combinedCloud=[];
+   typeRows.forEach((row,index)=>{
+    const raw=row.content&&Array.isArray(row.content.items)?row.content.items:[];
+    const clean=isolateDuplicates(type,raw,"cloud row "+(index+1),next.duplicates);
+    combinedCloud=mergeArrays(combinedCloud,clean,type,next.duplicates);
+    if(index>0)addDuplicate(type,{id:row.id,title:row.title,updated_at:row.updated_at,content:row.content},
+      "Additional Supabase row retained in cloud for manual review",index+1,next.duplicates);
+    if(type==="logs"&&row.content&&Array.isArray(row.content.duplicates)){
+     row.content.duplicates.forEach(d=>{
+      const key=d.archiveKey||duplicateKey(d.recordType||"unknown",d.item||d);
+      if(!next.duplicates.some(x=>(x.archiveKey||x.id)===key))next.duplicates.push(d);
+     });
+    }
+   });
+   const cleanLocal=isolateDuplicates(type,localSnapshot[type],"this account's local cache",next.duplicates);
+   next[type]=mergeArrays(combinedCloud,cleanLocal,type,next.duplicates);
   });
-  if(initial&&cloudHasRows){
-   CATEGORIES.forEach(type=>{db[type]=next[type];});
-  }else if(!initial&&cloudHasRows){
-   CATEGORIES.forEach(type=>{db[type]=next[type];});
+  if(currentUser?.id!==userId)return;
+  db=next;
+  localSaveFor(userId,next);
+  if(hasDuplicateCloudRows){
+   cloudReady=false;lastSyncedUser=userId;setStatus("CLOUD DUPLICATES — REVIEW");
+   document.getElementById("syncDetails").textContent="Multiple cloud rows exist for a category. All cloud rows were retained; automatic cloud writes are paused. Export a backup and review the duplicate archive.";
+   updateDashboard();renderAll();
+   if(initial)alert("Duplicate Supabase rows were found. They were preserved and archived for review. Automatic cloud writes are paused to avoid overwriting anything.");
+   return;
   }
-  await writeAllCategories();
-  localSave();updateDashboard();renderAll();
-  cloudReady=true;lastSyncedUser=currentUser.id;setStatus("CLOUD CONNECTED",true);
+  await writeCategoriesFor(userId,next);
+  if(currentUser?.id!==userId)return;
+  localSaveFor(userId,db);
+  updateDashboard();renderAll();
+  cloudReady=true;lastSyncedUser=userId;setStatus("CLOUD CONNECTED",true);
   document.getElementById("syncDetails").textContent="Last synchronized: "+timestamp();
-  if(initial)alert("FH Network connected. Local and cloud records have been merged.");
+  if(initial)alert("FH Network connected. This account's local and cloud records were merged safely.");
  }catch(error){
-  cloudReady=false;setStatus("SYNC ERROR");
-  document.getElementById("syncDetails").textContent="Synchronization error: "+(error.message||"Unknown error");
-  console.error("Cloud sync error",error);
-  if(initial)alert("Signed in, but cloud synchronization failed: "+(error.message||"Unknown error")+". Your local browser data has not been cleared.");
- }finally{syncing=false;}
+  if(currentUser?.id===userId){
+   cloudReady=false;setStatus("SYNC ERROR");
+   document.getElementById("syncDetails").textContent="Synchronization error: "+(error.message||"Unknown error")+". Local account data was retained.";
+   console.error("Cloud sync error",error);
+   if(initial)alert("Signed in, but synchronization failed: "+(error.message||"Unknown error")+". Local account data remains saved.");
+  }
+ }finally{
+  syncing=false;
+  if(currentUser&&currentUser.id!==userId){
+   Promise.resolve().then(()=>syncFromCloud(true));
+  }else if(cloudReady&&currentUser?.id===userId){
+   queueCloudSave();
+  }
+ }
 }
-async function writeAllCategories(){
- if(!supabaseClient||!currentUser)throw new Error("No authenticated user.");
+async function writeCategoriesFor(userId,data){
+ if(!supabaseClient||!userId)throw new Error("No authenticated user.");
  const rows=CATEGORIES.map(type=>({
-  user_id:currentUser.id,
+  user_id:userId,
   record_type:type,
   title:type,
-  content:{items:db[type]},
+  content:type==="logs"?{items:data[type],duplicates:data.duplicates}:{items:data[type]},
   status:"saved",
   updated_at:new Date().toISOString()
  }));
  const {error}=await supabaseClient.from("fh_records").upsert(rows,{onConflict:"user_id,record_type"});
  if(error)throw error;
+}
+async function writeAllCategories(){
+ if(!currentUser)throw new Error("No authenticated user.");
+ return writeCategoriesFor(currentUser.id,db);
 }
 function queueCloudSave(){
  if(!cloudReady||!currentUser||syncing)return;
@@ -482,34 +567,46 @@ function renderApprovals(){
  el.innerHTML=db.approvals.map(item=>`<div class="section"><div class="module"><strong>${escapeHTML(item.title)}</strong><span class="tag ${item.status==="Pending"?"warn":item.status==="Approved"?"good":"off"}">${escapeHTML(item.status)}</span></div><p class="small">${escapeHTML(item.details)}</p><p class="small">${escapeHTML(item.time)}</p>${item.status==="Pending"?`<button class="action primary" onclick="decideProposal('${String(item.id).replace(/'/g,"")}','Approved')">Approve</button><button class="action" onclick="decideProposal('${String(item.id).replace(/'/g,"")}','Rejected')">Reject</button>`:""}</div>`).join("");
 }
 function renderLogs(){document.getElementById("logList").innerHTML=renderRows(db.logs,[{label:"Event",key:"message"},{label:"Time",key:"time"}]);}
+function renderDuplicates(){
+ const el=document.getElementById("duplicateList");if(!el)return;
+ if(!db.duplicates.length){el.innerHTML='<p class="empty">No duplicate records detected.</p>';return;}
+ el.innerHTML=renderRows(db.duplicates,[
+  {label:"Record Type",key:"recordType"},
+  {label:"Duplicate ID",key:"duplicateOfId"},
+  {label:"Record",render:d=>(d.item&&(d.item.title||d.item.name||d.item.message))||"Record copy"},
+  {label:"Reason",key:"reason"},
+  {label:"Detected",key:"detectedAt"}
+ ]);
+}
 function updateDashboard(){
  document.getElementById("statTasks").textContent=db.tasks.length;
  document.getElementById("statData").textContent=db.data.length;
  document.getElementById("statMemory").textContent=db.memory.length;
  document.getElementById("statApprovals").textContent=db.approvals.filter(x=>x.status==="Pending").length;
+ document.getElementById("statDuplicates").textContent=db.duplicates.length;
 }
 function renderModules(){
  const modules=[
-  ["FH Mother Server","../FH Main Server/FH Mother Server/FH Mother Server.html","Available"],
-  ["FH Auto Analysis","../FH Main Server/FH Mother Server/FH Auto Analysis/FH Auto Analysis.html","Available"],
-  ["FH Core Engines","../FH Main Server/FH Core Engines/FH Core Engines.html","Available"],
-  ["FH Data Management Engine","../FH Main Server/FH Data Management Engine/FH Data Management Engine.html","Available"],
-  ["FH Dispatch Engine","../FH Main Server/FH Dispatch Engine/FH Dispatch Engine.html","Available"],
-  ["FH Memory System","../FH Main Server/FH Memory System/FH Memory System.html","Available"],
-  ["FH Smart Grouping Engine","../FH Main Server/FH Smart Grouping Engine/FH Smart Grouping Engine.html","Available"],
-  ["FH Security","../FH Security/FH SECURITY.HTML","Available"],
+  ["FH Mother Server","FH%20Mother%20Server.html","Available"],
+  ["FH Auto Analysis","","Planned"],
+  ["FH Core Engines","","Planned"],
+  ["FH Data Management Engine","","Planned"],
+  ["FH Dispatch Engine","","Planned"],
+  ["FH Memory System","","Planned"],
+  ["FH Smart Grouping Engine","","Planned"],
+  ["FH Security","","Planned"],
   ["FH Reports","","Planned"],["FH Monitoring","","Planned"],["FH Control Dashboard","","Planned"],["FH Backup","","Planned"],["FH Memory Library","","Planned"]
  ];
- document.getElementById("moduleList").innerHTML=modules.map(m=>`<div class="section module"><div><strong>${escapeHTML(m[0])}</strong><p class="small">${m[2]==="Available"?"Existing local HTML file":"Not created yet — planned component"}</p></div>${m[1]?`<a href="${m[1]}" target="_blank" rel="noopener">Open Module ↗</a>`:'<span class="tag warn">Planned</span>'}</div>`).join("");
+ document.getElementById("moduleList").innerHTML=modules.map(m=>`<div class="section module"><div><strong>${escapeHTML(m[0])}</strong><p class="small">${m[2]==="Available"?"Integrated module":"Not connected in this repository — planned component"}</p></div>${m[1]?`<a href="${m[1]}" target="_blank" rel="noopener">Open Module ↗</a>`:'<span class="tag warn">Planned</span>'}</div>`).join("");
 }
 function renderAll(){
  renderTasks();renderData();renderMemory();renderBackups();
  renderNotes("analysis","analysisList");renderNotes("security","securityList");renderNotes("network","networkList");
- renderApprovals();renderLogs();renderModules();
+ renderApprovals();renderLogs();renderDuplicates();renderModules();
 }
 function exportBackup(){
  log("Dashboard backup exported");localSave();updateDashboard();
- const blob=new Blob([JSON.stringify({application:"FH Network",version:"2.1",exportedAt:timestamp(),data:db},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({application:"FH Network",version:"3.0",ownerUserId:currentUser?.id||null,exportedAt:timestamp(),data:db},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="FH-Network-Backup.json";document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);queueCloudSave();
@@ -521,20 +618,14 @@ function importBackup(){
   try{
    const parsed=JSON.parse(reader.result),imported=parsed.data||parsed;
    if(!imported||typeof imported!=="object")throw new Error("Invalid backup");
-   if(!confirm("Merge this backup with the current dashboard records? Existing records will be kept."))return;
-   CATEGORIES.forEach(k=>{if(Array.isArray(imported[k]))db[k]=mergeArrays(db[k],imported[k]);});
+   if(parsed.ownerUserId&&currentUser&&parsed.ownerUserId!==currentUser.id&&!confirm("This backup belongs to a different account. Import its records into the currently signed-in account?"))return;
+   if(!confirm("Merge this backup with the current account? Existing records will be kept."))return;
+   CATEGORIES.forEach(k=>{if(Array.isArray(imported[k]))db[k]=mergeArrays(db[k],imported[k],k);});
+   if(Array.isArray(imported.duplicates))db.duplicates=mergeArrays(db.duplicates,imported.duplicates,"duplicates");
    log("Backup imported and merged");saveData();alert("Backup merged into this dashboard. Cloud synchronization will follow if signed in.");
   }catch(e){alert("The selected file is not a valid FH Network backup.");}
  };
  reader.readAsText(file);
-}
-async function resetData(){
- if(!confirm("This clears dashboard records for this account and browser. Export a backup first if needed. Continue?"))return;
- db=clone(blankData);log("Dashboard records cleared");saveData();
- if(currentUser&&cloudReady){
-  try{await writeAllCategories();alert("Dashboard records cleared locally and in your cloud account.");}
-  catch(error){alert("Local records cleared, but cloud reset failed: "+error.message);}
- }else alert("Local dashboard records cleared. Sign in to synchronize with cloud.");
 }
 updateDashboard();renderAll();setAuthMode("login");setStatus("CHECKING CONNECTION");initSupabase();
 </script>
