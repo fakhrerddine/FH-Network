@@ -24,6 +24,27 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){alert("Browser storage unavailable or full.")}}
 function add(){const t=document.getElementById("title").value.trim(),c=document.getElementById("content").value.trim();if(!t||!c){alert("Enter a title and content.");return}const id="FH-TEMP-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),createdAt=new Date().toISOString();db.temporary.unshift({id,title:t,content:c,createdAt,status:"PENDING"});db.logs.push({action:"TEMPORARY_MEMORY_ADDED",id,date:createdAt});db.history.unshift({action:"CREATED_TEMPORARY",title:t,time:createdAt});document.getElementById("title").value="";document.getElementById("content").value="";save()}
 function decide(id,ok){const i=db.temporary.findIndex(x=>x.id===id);if(i<0)return;const m=db.temporary[i];if(m.status!=="PENDING")return;if(!confirm(ok?"Move this record to Permanent Memory?":"Reject this temporary record?"))return;const time=new Date().toISOString();if(ok){m.status="PERMANENT";m.approvedAt=time;db.permanent.unshift(m);db.temporary.splice(i,1);db.logs.push({action:"MEMORY_APPROVED_AND_TRANSFERRED",id,date:time})}else{m.status="REJECTED";m.rejectedAt=time;db.logs.push({action:"MEMORY_REJECTED",id,date:time})}db.history.unshift({action:ok?"APPROVED_PERMANENT":"REJECTED",title:m.title,time});save()}
-function render(){document.getElementById("temporary").innerHTML=db.temporary.map(m=>'<div class="item"><b>'+esc(m.title)+'</b><p>'+esc(m.content)+'</p><small>'+esc(m.createdAt)+'</small><br><button class="good" onclick="decide(\''+esc(m.id)+'\',true)">Approve to Permanent</button><button class="bad" onclick="decide(\''+esc(m.id)+'\',false)">Reject</button></div>').join("")||'<p class="muted">No temporary records.</p>';document.getElementById("permanent").innerHTML=db.permanent.map(m=>'<div class="item"><b>'+esc(m.title)+'</b><p>'+esc(m.content)+'</p><small>Approved: '+esc(m.approved||"")+'</small></div>').join("")||'<p class="muted">No permanent records.</p>';document.getElementById("history").innerHTML=db.history.map(x=>'<div class="item">'+esc(x.action)+' · '+esc(x.title)+'<br><small>'+esc(x.time)+'</small></div>').join("")||'<p class="muted">No decisions yet.</p>'}
+function render(){
+ const temp=document.getElementById("temporary"),perm=document.getElementById("permanent"),hist=document.getElementById("history");
+ temp.replaceChildren();perm.replaceChildren();hist.replaceChildren();
+ db.temporary.forEach(m=>{
+  const card=document.createElement("div");card.className="item";
+  const h=document.createElement("b");h.textContent=m.title||"Untitled";
+  const p=document.createElement("p");p.textContent=m.content||"";
+  const small=document.createElement("small");small.textContent=m.createdAt||"";
+  card.append(h,p,small);
+  if((m.status||"PENDING")==="PENDING"){
+   const approve=document.createElement("button");approve.className="good";approve.textContent="Approve to Permanent";approve.onclick=()=>decide(m.id,true);
+   const reject=document.createElement("button");reject.className="bad";reject.textContent="Reject";reject.onclick=()=>decide(m.id,false);
+   card.append(approve,reject);
+  }else{const status=document.createElement("p");status.className="muted";status.textContent="Status: "+m.status;card.append(status)}
+  temp.append(card);
+ });
+ if(!db.temporary.length)temp.textContent="No temporary records.";
+ db.permanent.forEach(m=>{const card=document.createElement("div");card.className="item";const h=document.createElement("b");h.textContent=m.title||"Untitled";const p=document.createElement("p");p.textContent=m.content||"";const small=document.createElement("small");small.textContent="Approved: "+(m.approvedAt||m.approved||"");card.append(h,p,small);perm.append(card)});
+ if(!db.permanent.length)perm.textContent="No permanent records.";
+ db.history.forEach(x=>{const line=document.createElement("div");line.className="item";line.textContent=(x.action||"Decision")+" · "+(x.title||x.id||"")+" · "+(x.time||x.date||"");hist.append(line)});
+ if(!db.history.length)hist.textContent="No decisions yet.";
+}
 function exportData(){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="FH-Memory-Backup.json";a.click();URL.revokeObjectURL(u)}
 render();</script></body></html>
