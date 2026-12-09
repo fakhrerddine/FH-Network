@@ -183,6 +183,7 @@ th{color:var(--gold2)}td{color:#d0dbea}
   </div>
   <div class="panel"><h3>Temporary Memory</h3><div id="temporaryMemory"></div></div>
   <div class="panel"><h3>Permanent Memory</h3><div id="permanentMemory"></div></div>
+  <div class="panel"><h3>Dedicated Memory Pages</h3><a class="btn" href="../FH%20Memory/topmporaire%20memory/index.html" target="_blank" rel="noopener">Open Temporary Memory</a><a class="btn" href="../FH%20Memory/permanent%20memory/index.html" target="_blank" rel="noopener">Open Permanent Memory</a></div>
  </section>
 
  <section class="page" id="security">
@@ -249,7 +250,7 @@ th{color:var(--gold2)}td{color:#d0dbea}
 "use strict";
 const STORE_KEY="FH_MASTER_DASHBOARD_V1";
 const modules=[
-{name:"FH Main Server",desc:"Central system environment and coordination.",status:"EXISTING"},
+{name:"FH Main Server",desc:"Central module directory and coordination.",status:"EXISTING",path:"../FH Main Server/index.html"},
 {name:"FH Mother Server",desc:"Central proposals and administration.",status:"EXISTING",path:"../FH Mother Server.html"},
 {name:"FH Auto Analysis",desc:"File metadata analysis and destination suggestions.",status:"EXISTING",path:"../FH Main Server/FH Mother Server/FH Auto Analysis/FH Auto Analysis.html"},
 {name:"FH Dispatch Engine",desc:"Dispatch planning and decision records.",status:"EXISTING",path:"../FH Main Server/FH Dispatch Engine/FH Dispatch Engine.html"},
@@ -274,6 +275,7 @@ const modules=[
 {name:"FH Configuration Management",desc:"Configuration versions and change review.",status:"PLANNED"},
 {name:"FH Data Integrity & Validation",desc:"File integrity and validation planning.",status:"PLANNED"},
 {name:"FH Smart Communication Protocol",desc:"Communication rules between future services.",status:"PLANNED"},
+{name:"FH Monitoring",desc:"Manual project status register; no live device monitoring.",status:"EXISTING",path:"../FH Monitoring/index.html"},
 {name:"FH Monitoring & Diagnostic",desc:"Monitoring and diagnostic planning.",status:"PLANNED"}
 ];
 function freshData(){return{proposals:[],logs:[],data:[],temporary:[],permanent:[],analyses:[],backups:[],security:[],tasks:[],networkNotes:""}}
