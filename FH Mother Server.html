@@ -1,0 +1,365 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FH Mother Server V1.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#0b1424;
+  color:#e8eef8;
+}
+header{
+  padding:22px;
+  background:#111f35;
+  border-bottom:2px solid #c69b45;
+}
+header h1{margin:0;color:#e7bd65}
+header p{color:#9eacc2;margin:8px 0 0}
+.container{max-width:1200px;margin:auto;padding:20px}
+.status{
+  display:flex;gap:12px;flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.card{
+  background:#14243b;
+  border:1px solid #2c405d;
+  border-radius:10px;
+  padding:18px;
+  margin-bottom:16px;
+}
+.status .card{flex:1;min-width:170px}
+h2{color:#e7bd65;font-size:19px;margin-top:0}
+h3{font-size:15px;color:#dbe6f5}
+.value{font-size:23px;font-weight:bold;color:#fff}
+small{color:#9eacc2}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:15px;
+}
+.engine{
+  background:#101d30;
+  border:1px solid #30445f;
+  border-radius:8px;
+  padding:14px;
+}
+.engine span{color:#7bd6a1;font-size:13px}
+button{
+  background:#c69b45;
+  color:#101827;
+  border:0;
+  border-radius:6px;
+  padding:10px 15px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:4px 3px 4px 0;
+}
+button:hover{background:#e5bd69}
+button.secondary{background:#334966;color:white}
+button.danger{background:#8b3942;color:white}
+input,select{
+  background:#0b1728;
+  color:white;
+  border:1px solid #405675;
+  border-radius:6px;
+  padding:11px;
+  width:100%;
+  margin:7px 0;
+}
+table{width:100%;border-collapse:collapse}
+td,th{
+  padding:10px;
+  border-bottom:1px solid #30445f;
+  text-align:left;
+  font-size:13px;
+}
+th{color:#e7bd65}
+.notice{
+  padding:12px;
+  border-left:4px solid #c69b45;
+  background:#1b2b40;
+  color:#dce6f3;
+  margin:12px 0;
+}
+footer{
+  text-align:center;
+  color:#8293aa;
+  padding:25px;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FH MOTHER SERVER</h1>
+  <p>Central Intelligence & Decision Control — Version 1.0</p>
+</header>
+
+<div class="container">
+
+  <div class="notice">
+    <strong>Authority Policy:</strong>
+    FH Mother Server proposes. Human decides. FH Network executes.
+    <br>All operations require human approval.
+  </div>
+
+  <div class="status">
+    <div class="card">
+      <small>CORE STATUS</small>
+      <div class="value" id="coreStatus">ONLINE</div>
+    </div>
+    <div class="card">
+      <small>OPERATING MODE</small>
+      <div class="value">ASSISTANT</div>
+    </div>
+    <div class="card">
+      <small>APPROVAL POLICY</small>
+      <div class="value">MANUAL</div>
+    </div>
+    <div class="card">
+      <small>VERSION</small>
+      <div class="value">V1.0</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>01 — Central Control</h2>
+    <p>Mother Server is the central decision-making unit inside FH Main Server.</p>
+    <div class="grid">
+      <div class="engine">
+        <h3>Decision Engine</h3>
+        <span>READY — DEMO</span>
+        <p>Analyze information and prepare recommendations.</p>
+      </div>
+      <div class="engine">
+        <h3>Human Authorization</h3>
+        <span>ACTIVE — DEMO</span>
+        <p>Wait for administrator approval before execution.</p>
+      </div>
+      <div class="engine">
+        <h3>Memory Controller</h3>
+        <span>READY — DEMO</span>
+        <p>Organize temporary and permanent memory records.</p>
+      </div>
+      <div class="engine">
+        <h3>Security Controller</h3>
+        <span>READY — DEMO</span>
+        <p>Display security policy and authorization status.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>02 — Connected Engines</h2>
+    <div class="grid">
+      <div class="engine">FH Auto Analysis<br><span>REGISTERED — DEMO</span></div>
+      <div class="engine">FH Dispatch Engine<br><span>REGISTERED — DEMO</span></div>
+      <div class="engine">FH Core Engines<br><span>REGISTERED — DEMO</span></div>
+      <div class="engine">FH Memory<br><span>REGISTERED — DEMO</span></div>
+      <div class="engine">FH Security<br><span>REGISTERED — DEMO</span></div>
+      <div class="engine">FH Backup<br><span>REGISTERED — DEMO</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>03 — Decision Center</h2>
+    <p>Write a proposal for the Mother Server to record.</p>
+    <input id="proposal" placeholder="Enter a proposal or task...">
+    <button onclick="addProposal()">Submit Proposal</button>
+    <div id="proposalList"></div>
+  </section>
+
+  <section class="card">
+    <h2>04 — Authorization Requests</h2>
+    <p>Approve or reject proposals. Approval here records a demo decision only.</p>
+    <div id="approvalList">No pending requests.</div>
+  </section>
+
+  <section class="card">
+    <h2>05 — Decision Log</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Decision / Event</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="logList"></tbody>
+    </table>
+    <button class="secondary" onclick="exportLog()">Export Log</button>
+  </section>
+
+  <section class="card">
+    <h2>06 — System Protection Rules</h2>
+    <div class="notice">Original files must never be modified or deleted automatically.</div>
+    <div class="notice">External data transfer requires explicit authorization.</div>
+    <div class="notice">Temporary Memory becomes Permanent Memory only after approval.</div>
+    <div class="notice">Every important decision must be recorded.</div>
+  </section>
+
+</div>
+
+<footer>
+  FH NETWORK — CENTRAL CONTROL SYSTEM<br>
+  FH Mother Server V1.0 — Local Demonstration
+</footer>
+
+<script>
+const STORE_KEY = "FH_MOTHER_V1_DATA";
+
+let data = {
+  proposals: [],
+  logs: []
+};
+
+try {
+  const saved = localStorage.getItem(STORE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && Array.isArray(parsed.proposals) &&
+        Array.isArray(parsed.logs)) {
+      data = parsed;
+    }
+  }
+} catch(e) {}
+
+function save() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  } catch(e) {
+    alert("Could not save demo data in this browser.");
+  }
+}
+
+function record(message, status) {
+  data.logs.unshift({
+    date: new Date().toLocaleString(),
+    message: message,
+    status: status
+  });
+  save();
+  render();
+}
+
+function addProposal() {
+  const field = document.getElementById("proposal");
+  const value = field.value.trim();
+
+  if (!value) {
+    alert("Please enter a proposal.");
+    return;
+  }
+
+  data.proposals.unshift({
+    id: Date.now(),
+    text: value,
+    status: "PENDING"
+  });
+
+  field.value = "";
+  record("New proposal: " + value, "PENDING");
+}
+
+function approve(id) {
+  const item = data.proposals.find(p => p.id === id);
+  if (!item || item.status !== "PENDING") return;
+
+  if (!confirm("Record your approval for this demo proposal?")) return;
+
+  item.status = "APPROVED — DEMO ONLY";
+  record("Approved proposal: " + item.text, "APPROVED");
+}
+
+function reject(id) {
+  const item = data.proposals.find(p => p.id === id);
+  if (!item || item.status !== "PENDING") return;
+
+  item.status = "REJECTED";
+  record("Rejected proposal: " + item.text, "REJECTED");
+}
+
+function safeText(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function render() {
+  const proposals = document.getElementById("proposalList");
+  const approvals = document.getElementById("approvalList");
+  const logs = document.getElementById("logList");
+
+  proposals.innerHTML = "";
+  approvals.innerHTML = "";
+
+  if (data.proposals.length === 0) {
+    proposals.textContent = "No proposals submitted.";
+  }
+
+  data.proposals.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "engine";
+    const p = document.createElement("p");
+    p.textContent = item.text;
+    const status = document.createElement("small");
+    status.textContent = item.status;
+    div.append(p, status);
+    proposals.appendChild(div);
+
+    if (item.status === "PENDING") {
+      const actions = document.createElement("div");
+      const yes = document.createElement("button");
+      yes.textContent = "Approve";
+      yes.onclick = () => approve(item.id);
+      const no = document.createElement("button");
+      no.textContent = "Reject";
+      no.className = "danger";
+      no.onclick = () => reject(item.id);
+      actions.append(yes, no);
+      approvals.appendChild(actions);
+    }
+  });
+
+  if (!approvals.children.length) {
+    approvals.textContent = "No pending requests.";
+  }
+
+  logs.innerHTML = "";
+  data.logs.forEach(item => {
+    const tr = document.createElement("tr");
+    [item.date, item.message, item.status].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+    logs.appendChild(tr);
+  });
+}
+
+function exportLog() {
+  const content = JSON.stringify(data, null, 2);
+  const blob = new Blob([content], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "FH-Mother-Server-Log.json";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+
+</body>
+</html>
