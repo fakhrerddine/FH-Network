@@ -570,17 +570,25 @@ function loadLocalAgentStatus(){
  reader.onload=()=>{
   try{
    const data=JSON.parse(String(reader.result||""));
-   if(!data||data.Agent!=="FH Windows Agent"||!data.Device||!data.OperatingSystem){
-    throw new Error("This does not look like a valid FH Windows Agent status file.");
+   if(!data||!["FH Windows Agent","FH Linux Agent"].includes(data.Agent)||!data.Device||!data.OperatingSystem){
+    throw new Error("This is not a valid FH Windows/Linux Agent status file.");
    }
    const lines=[
     "Agent: "+data.Agent,
     "Version: "+(data.Version||"Unknown"),
     "Device: "+data.Device,
     "Operating system: "+data.OperatingSystem,
-    "Status: "+(data.Status||"LOCAL")
+    "RAM (GB): "+(data.RAM_GB??"Not reported")
    ];
-   output.textContent=lines.join("\\n");
+   if(Array.isArray(data.Network)){
+    lines.push("Network interfaces:");
+    data.Network.forEach(item=>{
+     const ips=Array.isArray(item.IPv4)?item.IPv4.join(", "):(item.IPv4||"");
+     lines.push("  "+(item.Name||"Unknown")+" — "+(item.Status||"Unknown")+(ips?" — IPv4: "+ips:""));
+    });
+   }
+   lines.push("Status: "+(data.Status||"LOCAL"));
+   output.textContent=lines.join("\n");
    output.style.display="block";
    message.textContent="Local file read successfully. Nothing was sent to the cloud.";
   }catch(error){
