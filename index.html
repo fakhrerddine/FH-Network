@@ -200,6 +200,42 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 </section>
 
 <div class="section"><div class="module"><div><h3>FH VPN · Secure Network Platform</h3><p class="small">Interactive WireGuard VPN control interface prototype. VPS deployment and live tunnels are not yet configured.</p></div><a href="FH%20VPN/FH%20VPN%20Dashboard.html" target="_blank" rel="noopener">Open FH VPN ↗</a></div></div>
+
+<section class="page" id="vpn">
+ <h2>FH Hybrid Network</h2>
+ <p class="sub">Unified coordination for authorized Windows and Linux devices through a private WireGuard network.</p>
+ <div class="notice"><strong>Prototype / planning stage:</strong> The dashboard can display readiness, but it cannot start a VPN tunnel yet. No VPS, WireGuard server, Windows Agent, or Linux Agent is connected. Do not enter passwords, private keys, or payment details here.</div>
+ <div class="grid">
+  <div class="card"><h3>Network Mode</h3><div class="big">HYBRID</div><div class="small">Direct peer links when available, VPS relay where required — planned.</div></div>
+  <div class="card"><h3>Windows Agent</h3><div class="big">NOT CONNECTED</div><div class="small">Agent installation and device approval pending.</div></div>
+  <div class="card"><h3>Linux Agent</h3><div class="big">NOT CONNECTED</div><div class="small">Agent installation and device approval pending.</div></div>
+  <div class="card"><h3>WireGuard VPS</h3><div class="big">NOT DEPLOYED</div><div class="small">Server provisioning and secure API pending.</div></div>
+ </div>
+ <div class="section">
+  <h3>Unified Network Control</h3>
+  <p class="small">The future CONNECT NETWORK command will request connections only from enrolled devices that are online and have been approved by their owners. Disconnect will close the managed VPN sessions.</p>
+  <button class="action primary" type="button" disabled title="Available after server and device agents are deployed">CONNECT NETWORK · NOT AVAILABLE YET</button>
+  <button class="action" type="button" disabled title="No active tunnel exists">DISCONNECT NETWORK</button>
+  <p class="small">No connection is started by these prototype controls.</p>
+ </div>
+ <div class="section">
+  <h3>Network Readiness</h3>
+  <table><tbody>
+   <tr><th>VPS host and public endpoint</th><td><span class="tag warn">PENDING</span></td></tr>
+   <tr><th>WireGuard server and firewall</th><td><span class="tag warn">PENDING</span></td></tr>
+   <tr><th>Windows Agent with owner approval</th><td><span class="tag warn">PENDING</span></td></tr>
+   <tr><th>Linux Agent with owner approval</th><td><span class="tag warn">PENDING</span></td></tr>
+   <tr><th>Authenticated control API</th><td><span class="tag warn">PENDING</span></td></tr>
+   <tr><th>Live telemetry and connection tests</th><td><span class="tag warn">PENDING</span></td></tr>
+  </tbody></table>
+ </div>
+ <div class="section">
+  <h3>FH VPN Device Register</h3>
+  <p class="small">Open the separate planning register to list intended devices. Entries there are local browser records only and do not enroll devices or create VPN credentials.</p>
+  <a class="btn" href="FH%20VPN/FH%20VPN%20Dashboard.html" target="_blank" rel="noopener">Open FH VPN Device Register ↗</a>
+ </div>
+</section>
+
 <section class="page" id="operations">
  <h2>Operations Center</h2><p class="sub">Task planning and human-reviewed actions.</p>
  <div class="section"><h3>Create Task</h3><label>Task title</label><input id="taskTitle" placeholder="Task name"><label>Description</label><textarea id="taskDescription" placeholder="What needs to be done?"></textarea><div class="row"><div><label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Low</option></select></div><div><label>Task status</label><select id="taskStatus"><option>Planned</option><option>In Progress</option><option>Completed</option></select></div></div><button class="action primary" onclick="addTask()">Add Task</button><div id="taskList"></div></div>
