@@ -213,7 +213,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
  </div>
  <div class="section">
   <h3>Windows &amp; Linux Agents · Local Status Import</h3>
-  <p class="small">Select a device-status.json file created by either FH Windows Agent or FH Linux Agent. The browser reads it locally; this action does not upload the file or connect to a server.</p>
+  <p class="small">Select a device-status.json file created by either FH Windows Agent or FH Linux Agent. The browser reads it locally and displays available device, network, internet and update-time fields; this action does not upload the file or connect to a server.</p>
   <label for="fhAgentFile">Choose local status file</label>
   <input type="file" id="fhAgentFile" accept=".json,application/json">
   <button class="action primary" type="button" onclick="loadLocalAgentStatus()">Read Local Status</button>
@@ -578,7 +578,10 @@ function loadLocalAgentStatus(){
     "Version: "+(data.Version||"Unknown"),
     "Device: "+data.Device,
     "Operating system: "+data.OperatingSystem,
-    "RAM (GB): "+(data.RAM_GB??"Not reported")
+    "RAM (GB): "+(data.RAM_GB??"Not reported"),
+    "Internet: "+(data.Internet||"Not reported"),
+    "Last update: "+(data.LastUpdate||"Not reported"),
+    "Mode: "+(data.Mode||"Not reported")
    ];
    if(Array.isArray(data.Network)){
     lines.push("Network interfaces:");
