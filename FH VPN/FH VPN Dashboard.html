@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FH VPN · Secure Network Platform</title>
+<style>
+:root{--bg:#07111f;--panel:#101f33;--panel2:#142943;--gold:#d8b45c;--gold2:#f1d58a;--text:#edf3fa;--muted:#9aacc1;--line:#29405b;--green:#55c49a;--red:#e47c7c;--blue:#70a9e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+header{padding:20px 25px;background:#0b192b;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;color:var(--gold2);font-size:24px;letter-spacing:1px}header p{margin:7px 0 0;color:var(--muted);font-size:12px}
+a{color:var(--gold2);text-decoration:none}.wrap{width:min(1200px,96%);margin:22px auto}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.status{padding:8px 12px;border:1px solid #765f31;border-radius:20px;color:var(--gold2);font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin:14px 0}
+.card,.section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}
+.card h3,.section h2,.section h3{margin:0 0 10px;color:var(--gold2)}.metric{font-size:27px;font-weight:bold}.muted,.small{color:var(--muted)}.small{font-size:12px;line-height:1.55}
+.section{margin:15px 0}.notice{border-left:3px solid var(--gold);background:#17283d;padding:13px;line-height:1.6;color:#c8d4e3;border-radius:5px}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#3c321d;color:var(--gold2);font-size:11px}
+.tag.good{background:#15372f;color:var(--green)}.tag.off{background:#402525;color:#f0a0a0}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid #3a5878;border-radius:7px;padding:10px 13px;margin:4px 4px 4px 0;background:#243d5b;color:white}
+button.primary{background:#80652e;border-color:var(--gold);color:white}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{width:100%;padding:11px;background:#091729;color:var(--text);border:1px solid var(--line);border-radius:7px;margin:6px 0 12px}
+label{font-size:12px;color:var(--muted)}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold2)}
+.empty{padding:12px;color:var(--muted)}footer{text-align:center;color:#70839a;padding:24px;font-size:11px}
+@media(max-width:650px){header{padding:16px}.wrap{width:94%}.section{padding:13px}table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<header><div><h1>✦ FH VPN</h1><p>SECURE NETWORK PLATFORM · VERSION 1.0 · CONTROL INTERFACE</p></div><div><span class="status">VPS NOT PROVISIONED</span> <a href="../index.html">← FH Network Dashboard</a></div></header>
+<main class="wrap">
+<div class="topline"><div><h2 style="margin:0;color:var(--gold2)">VPN Control Center</h2><p class="muted" style="margin:7px 0 0">WireGuard-based VPN management interface</p></div><span class="tag">PROTOTYPE · LOCAL DEVICE REGISTER</span></div>
+<div class="notice"><strong>Deployment status:</strong> This is the interactive FH VPN control interface. No VPS has been provisioned and no encrypted tunnel is active yet. Device entries below are saved only in this browser. Do not enter passwords, private keys, or payment details here.</div>
+<div class="grid">
+ <div class="card"><h3>VPN Server</h3><div class="metric" id="serverStatus">OFFLINE</div><p class="small">Cloud VPS · not configured</p></div>
+ <div class="card"><h3>Protocol</h3><div class="metric">WireGuard</div><p class="small">Selected VPN protocol</p></div>
+ <div class="card"><h3>Registered Devices</h3><div class="metric" id="deviceCount">0</div><p class="small">Local prototype records</p></div>
+ <div class="card"><h3>Active Tunnels</h3><div class="metric">0</div><p class="small">No live tunnel available</p></div>
+</div>
+<section class="section"><h3>Server Overview</h3>
+<div class="row">
+ <div><p class="small">Provider</p><strong>Not selected</strong></div><div><p class="small">Operating system</p><strong>Ubuntu 24.04 LTS (planned)</strong></div><div><p class="small">Public endpoint</p><strong>Not assigned</strong></div><div><p class="small">WireGuard service</p><span class="tag">NOT INSTALLED</span></div>
+</div></section>
+<section class="section"><h3>Device Register</h3><p class="small">Add a device label to the local planning register. This does not create a VPN key or activate a connection.</p>
+<form id="deviceForm"><div class="row"><div><label for="deviceName">Device name</label><input id="deviceName" maxlength="48" placeholder="e.g. My laptop" required></div><div><label for="deviceType">Device type</label><select id="deviceType"><option>Windows PC</option><option>Android</option><option>iPhone / iPad</option><option>Linux</option><option>Other</option></select></div></div><button class="primary" type="submit">Add device record</button></form>
+<div id="deviceList" class="empty">No device records yet.</div></section>
+<section class="section"><h3>Security & Readiness</h3>
+<table><tbody>
+<tr><th>Encrypted tunnel</th><td><span class="tag">NOT ACTIVE</span></td></tr>
+<tr><th>Firewall policy</th><td>Pending VPS deployment</td></tr>
+<tr><th>Key management</th><td>Not configured — private keys must remain on their respective devices</td></tr>
+<tr><th>Authentication</th><td>Pending server-side implementation</td></tr>
+<tr><th>Monitoring</th><td>Interface status only; no live server telemetry</td></tr>
+</tbody></table></section>
+<section class="section"><h3>Implementation Roadmap</h3>
+<table><thead><tr><th>Stage</th><th>Work</th><th>Status</th></tr></thead><tbody>
+<tr><td>01</td><td>FH VPN dashboard interface</td><td><span class="tag good">INTERFACE CREATED</span></td></tr>
+<tr><td>02</td><td>Select VPS provider and provision server</td><td><span class="tag">PENDING</span></td></tr>
+<tr><td>03</td><td>Install and configure WireGuard</td><td><span class="tag">PENDING</span></td></tr>
+<tr><td>04</td><td>Secure backend API and device provisioning</td><td><span class="tag">PENDING</span></td></tr>
+<tr><td>05</td><td>Connect dashboard to real server telemetry</td><td><span class="tag">PENDING</span></td></tr>
+<tr><td>06</td><td>Security and connectivity tests</td><td><span class="tag">PENDING</span></td></tr>
+</tbody></table></section>
+<section class="section"><h3>Activity Log</h3><div id="activityLog" class="small">Interface initialized. No server activity has been received.</div></section>
+<footer>FH NETWORK · FH VPN V1.0 · UI PROTOTYPE ONLY · NO ACTIVE VPN TUNNEL</footer>
+</main>
+<script>
+"use strict";
+const STORE="FH_VPN_DEVICE_REGISTER_V1";
+let devices=[];
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function load(){try{const v=JSON.parse(localStorage.getItem(STORE)||"[]");devices=Array.isArray(v)?v:[]}catch(e){devices=[]}render()}
+function render(){document.getElementById("deviceCount").textContent=devices.length;const host=document.getElementById("deviceList");if(!devices.length){host.className="empty";host.textContent="No device records yet.";return}host.className="";host.innerHTML="<table><thead><tr><th>Device</th><th>Type</th><th>Added</th><th>Action</th></tr></thead><tbody>"+devices.map((d,i)=>"<tr><td>"+escapeHTML(d.name)+"</td><td>"+escapeHTML(d.type)+"</td><td>"+escapeHTML(d.added)+"</td><td><button type='button' data-remove='"+i+"'>Remove record</button></td></tr>").join("")+"</tbody></table>";}
+document.getElementById("deviceForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("deviceName").value.trim();if(!name)return;devices.push({name,type:document.getElementById("deviceType").value,added:new Date().toLocaleString()});try{localStorage.setItem(STORE,JSON.stringify(devices));document.getElementById("activityLog").textContent="Local device record added. No VPN credentials or tunnel were created.";}catch(err){alert("Browser storage is unavailable. No record was saved.");return}document.getElementById("deviceName").value="";render()});
+document.getElementById("deviceList").addEventListener("click",e=>{const b=e.target.closest("button[data-remove]");if(!b)return;const i=Number(b.dataset.remove);if(!Number.isInteger(i)||i<0||i>=devices.length)return;devices.splice(i,1);localStorage.setItem(STORE,JSON.stringify(devices));document.getElementById("activityLog").textContent="Local device record removed.";render()});
+load();
+</script>
+</body></html>
