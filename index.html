@@ -19,8 +19,8 @@ header{padding:22px 26px;background:#0b192b;border-bottom:1px solid var(--line)}
 .status{padding:9px 13px;border:1px solid #765f31;border-radius:20px;color:var(--gold2);font-size:12px}
 .layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 90px)}
 nav{padding:18px 12px;background:#0b192b;border-right:1px solid var(--line)}
-nav button{display:block;width:100%;padding:12px;margin:4px 0;border:0;border-radius:8px;background:transparent;color:#c8d4e3;text-align:left;cursor:pointer;font-size:14px}
-nav button:hover,nav button.active{background:#1b3049;color:var(--gold2)}
+nav button,nav a{display:block;width:100%;padding:12px;margin:4px 0;border:0;border-radius:8px;background:transparent;color:#c8d4e3;text-align:left;cursor:pointer;font-size:14px}
+nav button:hover,nav button.active,nav a:hover{background:#1b3049;color:var(--gold2)}
 main{padding:25px;min-width:0}
 .page{display:none}.page.active{display:block}
 h2{margin:0 0 8px;color:var(--gold2);font-size:23px}
@@ -65,7 +65,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
 @media(max-width:760px){
  .layout{grid-template-columns:1fr}
  nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
- nav button{white-space:nowrap;width:auto}
+ nav button,nav a{white-space:nowrap;width:auto}
  main{padding:15px}
 }
 </style>
@@ -118,6 +118,7 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
  <button data-page="security">⬡ Security Center</button>
  <button data-page="network">⌘ Network Center</button>
  <button data-page="vpn">⬡ FH VPN</button>
+  <a href="https://bellard.org/jslinux/" target="_blank" rel="noopener noreferrer" title="Open Linux terminal in a new tab">🐧 FH Linux Online ↗</a>
  <button data-page="operations">⚙ Operations</button>
  <button data-page="modules">▦ All Modules</button>
  <button data-page="approvals">✓ Approval Center</button>
