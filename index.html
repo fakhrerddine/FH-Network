@@ -228,6 +228,11 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
   <p class="small">No connection is started by these prototype controls.</p>
  </div>
  <div class="section">
+  <h3>Unified Network Controller · Device Register</h3>
+  <p class="small">Imported agent summaries are saved only in this browser. Registering a device here does not install software, enroll it remotely, share its data, or create a VPN tunnel. Import a status file from each authorized device to add it to this local list.</p>
+  <div id="fhUnifiedDeviceList"><p class="empty">No devices registered in this browser yet.</p></div>
+ </div>
+ <div class="section">
   <h3>Network Readiness</h3>
   <table><tbody>
    <tr><th>VPS host and public endpoint</th><td><span class="tag warn">PENDING</span></td></tr>
@@ -573,6 +578,7 @@ function loadLocalAgentStatus(){
    if(!data||!["FH Windows Agent","FH Linux Agent"].includes(data.Agent)||!data.Device||!data.OperatingSystem){
     throw new Error("This is not a valid FH Windows/Linux Agent status file.");
    }
+   registerUnifiedDevice(data);
    const lines=[
     "Agent: "+data.Agent,
     "Version: "+(data.Version||"Unknown"),
@@ -602,6 +608,51 @@ function loadLocalAgentStatus(){
  };
  reader.onerror=()=>{message.textContent="The selected file could not be read by this browser.";};
  reader.readAsText(file);
+}
+const FH_UNIFIED_DEVICE_KEY="FH_UNIFIED_DEVICE_REGISTRY_V1";
+function getUnifiedDevices(){
+ try{
+  const value=JSON.parse(localStorage.getItem(FH_UNIFIED_DEVICE_KEY)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){return [];}
+}
+function saveUnifiedDevices(items){
+ try{localStorage.setItem(FH_UNIFIED_DEVICE_KEY,JSON.stringify(items));}
+ catch(e){alert("Could not save the local device register in this browser.");}
+ renderUnifiedDevices();
+}
+function registerUnifiedDevice(data){
+ const devices=getUnifiedDevices();
+ const item={
+  Agent:String(data.Agent||"Unknown"),
+  Version:String(data.Version||"Unknown"),
+  Device:String(data.Device||"Unknown"),
+  OperatingSystem:String(data.OperatingSystem||"Unknown"),
+  RAM_GB:data.RAM_GB??null,
+  Internet:String(data.Internet||"Not reported"),
+  LastUpdate:String(data.LastUpdate||"Not reported"),
+  Mode:String(data.Mode||"Unknown"),
+  Status:String(data.Status||"LOCAL"),
+  Network:Array.isArray(data.Network)?data.Network.map(n=>({Name:String(n.Name||"Unknown"),Status:String(n.Status||"Unknown")})):[]
+ };
+ const index=devices.findIndex(d=>d.Agent===item.Agent&&d.Device===item.Device);
+ if(index>=0)devices[index]=item;else devices.push(item);
+ saveUnifiedDevices(devices);
+}
+function removeUnifiedDevice(index){
+ const devices=getUnifiedDevices();
+ if(index<0||index>=devices.length)return;
+ if(!confirm("Remove this device summary from this browser's local register?"))return;
+ devices.splice(index,1);saveUnifiedDevices(devices);
+}
+function renderUnifiedDevices(){
+ const target=document.getElementById("fhUnifiedDeviceList");
+ if(!target)return;
+ const devices=getUnifiedDevices();
+ if(!devices.length){target.innerHTML='<p class="empty">No devices registered in this browser yet. Import a device status JSON file above.</p>';return;}
+ target.innerHTML='<table><thead><tr><th>Device</th><th>Agent</th><th>Operating system</th><th>Internet</th><th>Last update</th><th>Mode</th><th>Interfaces</th><th>Action</th></tr></thead><tbody>'+
+ devices.map((d,i)=>'<tr><td>'+escapeHTML(d.Device)+'</td><td>'+escapeHTML(d.Agent)+' · '+escapeHTML(d.Version)+'</td><td>'+escapeHTML(d.OperatingSystem)+'</td><td>'+escapeHTML(d.Internet)+'</td><td>'+escapeHTML(d.LastUpdate)+'</td><td>'+escapeHTML(d.Mode)+'</td><td>'+escapeHTML((d.Network||[]).map(n=>n.Name+' — '+n.Status).join('; ')||'Not reported')+'</td><td><button class="action" type="button" onclick="removeUnifiedDevice('+i+')">Remove</button></td></tr>').join("")+
+ '</tbody></table><p class="small">'+devices.length+' device summary record(s) stored locally in this browser. No VPN tunnel is active.</p>';
 }
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -734,7 +785,7 @@ function importBackup(){
  };
  reader.readAsText(file);
 }
-updateDashboard();renderAll();setAuthMode("login");setStatus("CHECKING CONNECTION");initSupabase();
+updateDashboard();renderAll();renderUnifiedDevices();setAuthMode("login");setStatus("CHECKING CONNECTION");initSupabase();
 </script>
 </body>
 </html>
