@@ -212,6 +212,15 @@ footer{text-align:center;color:#70839a;padding:25px;font-size:11px}
   <div class="card"><h3>WireGuard VPS</h3><div class="big">NOT DEPLOYED</div><div class="small">Server provisioning and secure API pending.</div></div>
  </div>
  <div class="section">
+  <h3>Windows Agent · Local Status Import</h3>
+  <p class="small">Select the device-status.json file created on your Windows computer. The browser reads it locally; this action does not upload the file or connect to a server.</p>
+  <label for="fhAgentFile">Choose local status file</label>
+  <input type="file" id="fhAgentFile" accept=".json,application/json">
+  <button class="action primary" type="button" onclick="loadLocalAgentStatus()">Read Local Status</button>
+  <p id="fhAgentImportMessage" class="small" role="status">No local status file selected.</p>
+  <div id="fhAgentLocalStatus" class="notice" style="display:none;white-space:pre-wrap"></div>
+ </div>
+ <div class="section">
   <h3>Unified Network Control</h3>
   <p class="small">The future CONNECT NETWORK command will request connections only from enrolled devices that are online and have been approved by their owners. Disconnect will close the managed VPN sessions.</p>
   <button class="action primary" type="button" disabled title="Available after server and device agents are deployed">CONNECT NETWORK · NOT AVAILABLE YET</button>
@@ -550,6 +559,38 @@ async function syncNow(){
  if(!currentUser){alert("Sign in first.");return;}
  if(syncing){alert("A synchronization is already running.");return;}
  await syncFromCloud(false);
+}
+function loadLocalAgentStatus(){
+ const input=document.getElementById("fhAgentFile");
+ const message=document.getElementById("fhAgentImportMessage");
+ const output=document.getElementById("fhAgentLocalStatus");
+ const file=input&&input.files&&input.files[0];
+ if(!file){message.textContent="Choose the device-status.json file first.";return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(String(reader.result||""));
+   if(!data||data.Agent!=="FH Windows Agent"||!data.Device||!data.OperatingSystem){
+    throw new Error("This does not look like a valid FH Windows Agent status file.");
+   }
+   const lines=[
+    "Agent: "+data.Agent,
+    "Version: "+(data.Version||"Unknown"),
+    "Device: "+data.Device,
+    "Operating system: "+data.OperatingSystem,
+    "Status: "+(data.Status||"LOCAL")
+   ];
+   output.textContent=lines.join("\\n");
+   output.style.display="block";
+   message.textContent="Local file read successfully. Nothing was sent to the cloud.";
+  }catch(error){
+   output.textContent="";
+   output.style.display="none";
+   message.textContent=error.message||"Could not read this JSON file.";
+  }
+ };
+ reader.onerror=()=>{message.textContent="The selected file could not be read by this browser.";};
+ reader.readAsText(file);
 }
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
