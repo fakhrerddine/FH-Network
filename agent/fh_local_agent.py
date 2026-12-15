@@ -128,7 +128,7 @@ def create_verified_backup(payload):
         raise
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "FHLocalAgent/1.0"
+    server_version = "FHLocalAgent/1.1"
     def log_message(self, fmt, *args):
         print("[FH Agent] " + (fmt % args))
     def origin(self):
@@ -164,7 +164,7 @@ class Handler(BaseHTTPRequestHandler):
         params = parse_qs(parsed.query)
         try:
             if parsed.path == "/api/health":
-                self.send_json({"ok": True, "agent": "FH Local Agent", "version": "1.0", "platform": sys.platform})
+                self.send_json({"ok": True, "agent": "FH Local Agent", "version": "1.1", "platform": sys.platform})
             elif parsed.path == "/api/metrics":
                 vm = psutil.virtual_memory()
                 disk = psutil.disk_usage(Path.home().anchor or "C:\\")
