@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """FH Local Agent: loopback-only, user-started Windows resource and file browser."""
-import hashlib, json, os, re, secrets, sys, time, zipfile
+import hashlib, json, os, re, secrets, shutil, stat, sys, time, zipfile
+from pathlib import PurePosixPath
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -127,8 +128,101 @@ def create_verified_backup(payload):
             except OSError: pass
         raise
 
+
+def inspect_restore_archive(payload):
+    archive_root = str(payload.get("archive_root", ""))
+    archive_relative = str(payload.get("archive_relative", ""))
+    archive = safe_path(archive_root, archive_relative)
+    if not archive.exists() or not archive.is_file() or archive.suffix.lower() != ".zip":
+        raise ValueError("Select an existing ZIP archive inside an approved folder.")
+    if archive.is_symlink() or archive.stat().st_size > 2 * 1024 * 1024 * 1024:
+        raise ValueError("ZIP archive is a symbolic link or exceeds the 2 GB limit.")
+    entries = []
+    total_size = 0
+    seen = set()
+    with zipfile.ZipFile(archive, "r") as zf:
+        infos = zf.infolist()
+        if not infos or len(infos) > 10000:
+            raise ValueError("ZIP must contain between 1 and 10,000 entries.")
+        bad_member = zf.testzip()
+        if bad_member:
+            raise ValueError("ZIP integrity check failed at " + bad_member)
+        for info in infos:
+            raw = info.filename
+            if not raw or "\\" in raw or raw.startswith("/") or re.match(r"^[A-Za-z]:", raw):
+                raise ValueError("ZIP contains an unsafe absolute or malformed path.")
+            parts = [part for part in raw.rstrip("/").split("/") if part not in ("", ".")]
+            if not parts or any(part == ".." or ":" in part for part in parts):
+                raise ValueError("ZIP contains a path traversal or invalid path.")
+            normalized = "/".join(parts)
+            if normalized.casefold() in seen:
+                raise ValueError("ZIP contains duplicate paths.")
+            seen.add(normalized.casefold())
+            mode = (info.external_attr >> 16) & 0xFFFF
+            if stat.S_ISLNK(mode):
+                raise ValueError("ZIP contains a symbolic link; restore was blocked.")
+            if info.flag_bits & 1:
+                raise ValueError("Encrypted ZIP entries are not supported.")
+            if info.file_size < 0 or info.file_size > 2 * 1024 * 1024 * 1024:
+                raise ValueError("ZIP contains an entry exceeding the 2 GB limit.")
+            total_size += info.file_size
+            if total_size > 2 * 1024 * 1024 * 1024:
+                raise ValueError("Uncompressed ZIP contents exceed the 2 GB safety limit.")
+            entries.append({"name": normalized, "directory": info.is_dir(),
+                            "size": info.file_size})
+    digest = hashlib.sha256()
+    with open(archive, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return {"archive": archive, "entries": entries, "total_size": total_size,
+            "sha256": digest.hexdigest()}
+
+def restore_verified_backup(payload):
+    inspected = inspect_restore_archive(payload)
+    destination_root = str(payload.get("destination_root", ""))
+    destination_relative = str(payload.get("destination_relative", ""))
+    restore_folder = str(payload.get("restore_folder", "")).strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._ -]{0,79}", restore_folder) or restore_folder in (".", ".."):
+        raise ValueError("Restore folder must use 1–80 letters, numbers, spaces, dots, dashes or underscores.")
+    parent = safe_path(destination_root, destination_relative)
+    if not parent.exists() or not parent.is_dir() or parent.is_symlink():
+        raise ValueError("The restore destination must be an existing approved folder.")
+    target = parent / restore_folder
+    if target.exists():
+        raise ValueError("The restore folder already exists. Choose a new name; existing files are never overwritten.")
+    staging = parent / (".fh-restore-" + secrets.token_hex(12))
+    created_files = 0
+    try:
+        staging.mkdir()
+        with zipfile.ZipFile(inspected["archive"], "r") as zf:
+            for info in zf.infolist():
+                raw = info.filename
+                parts = [part for part in raw.rstrip("/").split("/") if part not in ("", ".")]
+                output = staging.joinpath(*parts)
+                resolved = output.resolve()
+                if resolved != staging.resolve() and staging.resolve() not in resolved.parents:
+                    raise ValueError("ZIP path escaped the restore staging folder.")
+                if info.is_dir():
+                    output.mkdir(parents=True, exist_ok=True)
+                    continue
+                output.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(info, "r") as src, open(output, "xb") as dst:
+                    shutil.copyfileobj(src, dst, length=1024 * 1024)
+                created_files += 1
+        if target.exists():
+            raise ValueError("The restore folder appeared during the operation; no existing data was overwritten.")
+        os.replace(str(staging), str(target))
+        return {"ok": True, "restored_folder": restore_folder,
+                "destination_root": destination_root, "destination_relative": destination_relative,
+                "file_count": created_files, "total_size": inspected["total_size"],
+                "archive_sha256": inspected["sha256"], "restored_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    except Exception:
+        if staging.exists():
+            shutil.rmtree(staging, ignore_errors=True)
+        raise
+
 class Handler(BaseHTTPRequestHandler):
-    server_version = "FHLocalAgent/1.1"
+    server_version = "FHLocalAgent/1.2"
     def log_message(self, fmt, *args):
         print("[FH Agent] " + (fmt % args))
     def origin(self):
@@ -164,7 +258,7 @@ class Handler(BaseHTTPRequestHandler):
         params = parse_qs(parsed.query)
         try:
             if parsed.path == "/api/health":
-                self.send_json({"ok": True, "agent": "FH Local Agent", "version": "1.1", "platform": sys.platform})
+                self.send_json({"ok": True, "agent": "FH Local Agent", "version": "1.2", "platform": sys.platform})
             elif parsed.path == "/api/metrics":
                 vm = psutil.virtual_memory()
                 disk = psutil.disk_usage(Path.home().anchor or "C:\\")
@@ -201,7 +295,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Authorization", "") != "Bearer " + TOKEN:
             self.send_json({"ok": False, "error": "Pairing token missing or incorrect"}, 401)
             return
-        if urlparse(self.path).path != "/api/backup":
+        endpoint = urlparse(self.path).path
+        if endpoint not in ("/api/backup", "/api/restore/inspect", "/api/restore"):
             self.send_json({"ok": False, "error": "Unknown endpoint"}, 404)
             return
         try:
@@ -210,8 +305,18 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Invalid request size.")
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(payload, dict):
-                raise ValueError("Invalid backup request.")
-            result = create_verified_backup(payload)
+                raise ValueError("Invalid request.")
+            if endpoint == "/api/backup":
+                result = create_verified_backup(payload)
+            elif endpoint == "/api/restore/inspect":
+                inspected = inspect_restore_archive(payload)
+                result = {"ok": True, "archive_name": inspected["archive"].name,
+                          "file_count": len(inspected["entries"]),
+                          "total_size": inspected["total_size"], "sha256": inspected["sha256"],
+                          "entries": inspected["entries"][:200],
+                          "entries_truncated": len(inspected["entries"]) > 200}
+            else:
+                result = restore_verified_backup(payload)
             self.send_json(result)
         except (ValueError, OSError, zipfile.BadZipFile, json.JSONDecodeError) as exc:
             self.send_json({"ok": False, "error": str(exc)}, 400)
