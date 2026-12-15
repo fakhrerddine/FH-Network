@@ -2,10 +2,11 @@
 
 ## Current capabilities
 - Local CPU, memory, system-disk usage and uptime metrics.
-- Read-only browsing of Desktop, Documents, Downloads, Pictures and Videos.
+- Read-only listing of Desktop, Documents, Downloads, Pictures and Videos.
+- Creates local ZIP backups from those approved folders, then checks ZIP integrity and calculates SHA-256. Backups stay on this computer; the ZIP is not uploaded to the cloud.
 - Binds only to 127.0.0.1; it is not exposed to the LAN or internet.
 - Requires a random pairing token and accepts browser requests only from the official FH GitHub Pages origin.
-- Does not execute shell commands, install software, delete files, read file contents, or upload files.
+- Does not execute shell commands, delete source files, overwrite an existing backup, or upload file contents. Creating a ZIP necessarily reads the selected source files locally.
 
 ## Install
 1. Install Python 3 for Windows (64-bit) if it is not already installed. During setup, enable Add Python to PATH.
@@ -15,6 +16,14 @@
 5. Leave the console window open while using local features. Close it to stop the agent.
 
 Token file: %LOCALAPPDATA%\FHNetwork\agent-token.txt
+
+## Local ZIP backups
+- In Storage & Backups, choose an approved source and an existing destination folder.
+- Relative paths are optional; leave blank to use the selected root folder.
+- Each backup is limited to 2 GB of source data. Symbolic links are skipped or rejected.
+- The destination must be outside the selected source folder. Existing ZIP names are never overwritten; choose a new name for each backup.
+- A successful result is recorded in FH Cloud with file count, size and SHA-256. If cloud logging fails, the local ZIP may still have been created; check the destination before retrying.
+- Restore is not included in this release.
 
 ## Notes
 - This first release is a user-started local agent, not a Windows service and not an EXE installer.
