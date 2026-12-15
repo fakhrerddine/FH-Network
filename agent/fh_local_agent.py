@@ -221,8 +221,61 @@ def restore_verified_backup(payload):
             shutil.rmtree(staging, ignore_errors=True)
         raise
 
+
+def import_selected_file(payload):
+    root = str(payload.get("root", ""))
+    relative = str(payload.get("relative", ""))
+    filename = str(payload.get("filename", ""))
+    expected_size = payload.get("size")
+    expected_hash = str(payload.get("sha256", "")).lower()
+    encoded = payload.get("content_base64", "")
+    if not isinstance(filename, str) or filename in ("", ".", "..") or Path(filename).name != filename or "/" in filename or "\\\\" in filename:
+        raise ValueError("A plain filename is required; folder paths are not accepted as filenames.")
+    if not re.fullmatch(r"[A-Fa-f0-9]{64}", expected_hash):
+        raise ValueError("A valid SHA-256 checksum is required.")
+    if not isinstance(expected_size, int) or expected_size < 0 or expected_size > 20 * 1024 * 1024:
+        raise ValueError("File exceeds the 20 MB per-file limit.")
+    if not isinstance(encoded, str) or len(encoded) > 28 * 1024 * 1024:
+        raise ValueError("Encoded file payload exceeds the import limit.")
+    import base64
+    try:
+        content = base64.b64decode(encoded, validate=True)
+    except Exception:
+        raise ValueError("File payload is not valid base64.")
+    if len(content) != expected_size:
+        raise ValueError("File size check failed; nothing was saved.")
+    actual_hash = hashlib.sha256(content).hexdigest()
+    if actual_hash != expected_hash:
+        raise ValueError("SHA-256 check failed; nothing was saved.")
+    folder = safe_path(root, relative)
+    if not folder.exists() or not folder.is_dir() or folder.is_symlink():
+        raise ValueError("Choose an existing folder inside an approved location.")
+    target = folder / filename
+    try:
+        with open(target, "xb") as out:
+            out.write(content)
+            out.flush()
+            os.fsync(out.fileno())
+    except FileExistsError:
+        raise ValueError("A file with this name already exists. It was not overwritten.")
+    except Exception:
+        try:
+            if target.exists():
+                target.unlink()
+        except OSError:
+            pass
+        raise
+    if target.stat().st_size != expected_size:
+        try: target.unlink()
+        except OSError: pass
+        raise ValueError("Saved file size verification failed; incomplete file removed.")
+    return {"ok": True, "filename": filename, "root": root, "relative": relative,
+            "size": expected_size, "sha256": actual_hash, "verified": True,
+            "saved_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+
+
 class Handler(BaseHTTPRequestHandler):
-    server_version = "FHLocalAgent/1.2"
+    server_version = "FHLocalAgent/1.3"
     def log_message(self, fmt, *args):
         print("[FH Agent] " + (fmt % args))
     def origin(self):
@@ -258,7 +311,7 @@ class Handler(BaseHTTPRequestHandler):
         params = parse_qs(parsed.query)
         try:
             if parsed.path == "/api/health":
-                self.send_json({"ok": True, "agent": "FH Local Agent", "version": "1.2", "platform": sys.platform})
+                self.send_json({"ok": True, "agent": "FH Local Agent", "version": "1.3", "platform": sys.platform})
             elif parsed.path == "/api/metrics":
                 vm = psutil.virtual_memory()
                 disk = psutil.disk_usage(Path.home().anchor or "C:\\")
@@ -296,7 +349,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"ok": False, "error": "Pairing token missing or incorrect"}, 401)
             return
         endpoint = urlparse(self.path).path
-        if endpoint not in ("/api/backup", "/api/restore/inspect", "/api/restore"):
+        if endpoint not in ("/api/backup", "/api/restore/inspect", "/api/restore", "/api/import"):
             self.send_json({"ok": False, "error": "Unknown endpoint"}, 404)
             return
         try:
