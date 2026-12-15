@@ -354,8 +354,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0 or length > 16384:
-                raise ValueError("Invalid request size.")
+            if length <= 0 or length > 28 * 1024 * 1024:
+                raise ValueError("Invalid request size; file imports are limited to 20 MB.")
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(payload, dict):
                 raise ValueError("Invalid request.")
@@ -368,8 +368,10 @@ class Handler(BaseHTTPRequestHandler):
                           "total_size": inspected["total_size"], "sha256": inspected["sha256"],
                           "entries": inspected["entries"][:200],
                           "entries_truncated": len(inspected["entries"]) > 200}
-            else:
+            elif endpoint == "/api/restore":
                 result = restore_verified_backup(payload)
+            else:
+                result = import_selected_file(payload)
             self.send_json(result)
         except (ValueError, OSError, RuntimeError, zipfile.BadZipFile, json.JSONDecodeError) as exc:
             self.send_json({"ok": False, "error": str(exc)}, 400)
