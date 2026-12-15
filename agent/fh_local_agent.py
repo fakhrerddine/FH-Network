@@ -144,9 +144,6 @@ def inspect_restore_archive(payload):
         infos = zf.infolist()
         if not infos or len(infos) > 10000:
             raise ValueError("ZIP must contain between 1 and 10,000 entries.")
-        bad_member = zf.testzip()
-        if bad_member:
-            raise ValueError("ZIP integrity check failed at " + bad_member)
         for info in infos:
             raw = info.filename
             if not raw or "\\" in raw or raw.startswith("/") or re.match(r"^[A-Za-z]:", raw):
@@ -170,6 +167,9 @@ def inspect_restore_archive(payload):
                 raise ValueError("Uncompressed ZIP contents exceed the 2 GB safety limit.")
             entries.append({"name": normalized, "directory": info.is_dir(),
                             "size": info.file_size})
+        bad_member = zf.testzip()
+        if bad_member:
+            raise ValueError("ZIP integrity check failed at " + bad_member)
     digest = hashlib.sha256()
     with open(archive, "rb") as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
@@ -318,7 +318,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 result = restore_verified_backup(payload)
             self.send_json(result)
-        except (ValueError, OSError, zipfile.BadZipFile, json.JSONDecodeError) as exc:
+        except (ValueError, OSError, RuntimeError, zipfile.BadZipFile, json.JSONDecodeError) as exc:
             self.send_json({"ok": False, "error": str(exc)}, 400)
 
 def main():
