@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """FH Local Agent: loopback-only, user-started Windows resource and file browser."""
-import json, os, secrets, sys, time
+import hashlib, json, os, re, secrets, sys, time, zipfile
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,11 +33,99 @@ ROOTS = {
 
 def safe_path(root_name, relative=""):
     if root_name not in ROOTS: raise ValueError("Unknown approved folder.")
-    base = ROOTS[root_name].resolve()
-    candidate = (base / relative).resolve()
+    base_raw = ROOTS[root_name]
+    base = base_raw.resolve()
+    rel = str(relative or "").replace("\\", "/")
+    parts = [part for part in rel.split("/") if part not in ("", ".")]
+    if any(part == ".." for part in parts) or rel.startswith("/"):
+        raise ValueError("Parent or absolute paths are not allowed.")
+    current = base_raw
+    for part in parts:
+        current = current / part
+        if current.is_symlink():
+            raise ValueError("Symbolic links are not allowed.")
+    candidate = current.resolve()
     if candidate != base and base not in candidate.parents:
         raise ValueError("Path is outside the selected approved folder.")
     return candidate
+
+def create_verified_backup(payload):
+    source_root = str(payload.get("source_root", ""))
+    source_relative = str(payload.get("source_relative", ""))
+    dest_root = str(payload.get("destination_root", ""))
+    dest_relative = str(payload.get("destination_relative", ""))
+    archive_name = str(payload.get("archive_name", "")).strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._ -]{0,99}", archive_name):
+        raise ValueError("Archive name must use 1–100 letters, numbers, spaces, dots, dashes or underscores.")
+    if archive_name.lower().endswith(".zip"):
+        archive_name = archive_name[:-4]
+    if not archive_name or archive_name in (".", ".."):
+        raise ValueError("Enter a valid archive name.")
+    source = safe_path(source_root, source_relative)
+    destination = safe_path(dest_root, dest_relative)
+    if not source.exists() or not (source.is_file() or source.is_dir()):
+        raise ValueError("The selected source does not exist or is not a file/folder.")
+    if not destination.exists() or not destination.is_dir():
+        raise ValueError("The destination folder must already exist.")
+    if source.is_symlink() or destination.is_symlink():
+        raise ValueError("Symbolic links are not allowed.")
+    if source.is_dir() and (destination == source or source in destination.parents):
+        raise ValueError("Choose a destination outside the source folder to avoid including the backup in itself.")
+    files = []
+    total = 0
+    if source.is_file():
+        candidates = [source]
+        arc_base = source.name
+    else:
+        candidates = []
+        for current, dirs, names in os.walk(source, followlinks=False):
+            current_path = Path(current)
+            dirs[:] = [d for d in dirs if not (current_path / d).is_symlink()]
+            for name in names:
+                p = current_path / name
+                if p.is_symlink():
+                    continue
+                if p.is_file():
+                    candidates.append(p)
+        arc_base = source.name or "backup"
+    for p in candidates:
+        try:
+            size = p.stat().st_size
+        except OSError:
+            continue
+        total += size
+        if total > 2 * 1024 * 1024 * 1024:
+            raise ValueError("Backup source exceeds the 2 GB safety limit.")
+        files.append((p, p.name if source.is_file() else str(Path(arc_base) / p.relative_to(source))))
+    if not files:
+        raise ValueError("The selected source contains no regular files to back up.")
+    target = destination / (archive_name + ".zip")
+    if target.exists():
+        raise ValueError("A backup with this name already exists. Choose a new name; existing files are never overwritten.")
+    created = False
+    try:
+        with open(target, "xb") as raw:
+            created = True
+            with zipfile.ZipFile(raw, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+                for path, arcname in files:
+                    zf.write(path, arcname)
+        with zipfile.ZipFile(target, "r") as zf:
+            bad_member = zf.testzip()
+            if bad_member:
+                raise ValueError("ZIP integrity check failed at " + bad_member)
+        digest = hashlib.sha256()
+        with open(target, "rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return {"ok": True, "archive_name": target.name, "destination_root": dest_root,
+                "destination_relative": dest_relative, "archive_size": target.stat().st_size,
+                "file_count": len(files), "source_size": total, "sha256": digest.hexdigest(),
+                "verified": True, "created_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    except Exception:
+        if created:
+            try: target.unlink()
+            except OSError: pass
+        raise
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "FHLocalAgent/1.0"
@@ -50,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.origin() == ALLOWED_ORIGIN:
             self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
             self.send_header("Vary", "Origin")
-            self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
             self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -104,6 +192,28 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_json({"ok": False, "error": "Unknown endpoint"}, 404)
         except (ValueError, OSError) as exc:
+            self.send_json({"ok": False, "error": str(exc)}, 400)
+
+    def do_POST(self):
+        if self.origin() != ALLOWED_ORIGIN:
+            self.send_json({"ok": False, "error": "Origin not allowed"}, 403)
+            return
+        if self.headers.get("Authorization", "") != "Bearer " + TOKEN:
+            self.send_json({"ok": False, "error": "Pairing token missing or incorrect"}, 401)
+            return
+        if urlparse(self.path).path != "/api/backup":
+            self.send_json({"ok": False, "error": "Unknown endpoint"}, 404)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0 or length > 16384:
+                raise ValueError("Invalid request size.")
+            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise ValueError("Invalid backup request.")
+            result = create_verified_backup(payload)
+            self.send_json(result)
+        except (ValueError, OSError, zipfile.BadZipFile, json.JSONDecodeError) as exc:
             self.send_json({"ok": False, "error": str(exc)}, 400)
 
 def main():
