@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FH Data Management Engine V1.0</title><style>
+<title>FH Data Management Engine V1.1</title><style>
 :root{--bg:#081426;--panel:#11243c;--panel2:#0b1b30;--gold:#d6b56d;--text:#e8edf5;--muted:#9eb0c5;--green:#55c99a;--red:#ed7777;--line:#29425e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
 header{padding:22px;background:#0d1d32;border-bottom:2px solid var(--gold)}h1,h2{color:var(--gold);margin:0 0 8px}
@@ -9,18 +9,56 @@ header p{color:var(--muted);margin:0}.wrap{width:min(1050px,94%);margin:24px aut
 label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}
 input,textarea,select{width:100%;padding:11px;background:#09182a;color:white;border:1px solid #38516c;border-radius:7px;margin:4px 0 10px;font:inherit}
 textarea{min-height:90px;resize:vertical}button,.btn{padding:10px 14px;margin:4px;border:0;border-radius:7px;background:var(--gold);color:#102039;font-weight:bold;cursor:pointer}
-button.secondary{background:#29445f;color:white}button.good{background:#277c60;color:white}button.bad{background:#743d49;color:white}
+button.secondary{background:#29445f;color:white}button.good{background:#277c60;color:white}button.bad{background:#743d49;color:white}button:focus,input:focus{outline:2px solid var(--gold);outline-offset:2px}
 .note{background:#302b1e;border:1px solid #65552e;color:#e9d69c;border-radius:8px;padding:12px;line-height:1.5}
 .item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:13px;margin:10px 0}
 .item p{white-space:pre-wrap;line-height:1.5}.muted,small{color:var(--muted)}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:var(--panel2);padding:12px;border-radius:8px;min-width:130px}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold)}
-a{color:var(--gold)}footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}
-</style></head><body><header><h1>FH Data Management Engine V1.0</h1><p>Metadata registry and duplicate review</p></header><main class="wrap"><section class="panel"><div class="note">This module stores metadata records only. It does not move, rename or delete source files.</div>
-<label>Record name</label><input id="name"><label>File size in bytes</label><input id="size" type="number" min="0"><label>Type / category</label><input id="type" placeholder="pdf, image, document..."><label>Notes</label><input id="notes"><button onclick="add()">Register Metadata</button></section>
-<section class="panel"><h2>Registered Records</h2><div id="list"></div><button class="secondary" onclick="exportData()">Export JSON</button></section></main><footer>FH NETWORK · LOCAL PROTOTYPE · HUMAN APPROVAL FIRST</footer><script>"use strict";const KEY="FH_DATA_MANAGEMENT_V1";let db;try{db=JSON.parse(localStorage.getItem(KEY))||{records:[],logs:[]}}catch(e){db={records:[],logs:[]}}
+.status{padding:10px;border-radius:7px;margin:10px 0;background:#0b1b30;border:1px solid var(--line);white-space:pre-wrap}.status.ok{border-color:var(--green)}.status.error{border-color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}
+</style></head><body><header><h1>FH Data Management Engine V1.1</h1><p>Metadata registry · JSON import/export · duplicate review · backup restore</p></header>
+<main class="wrap">
+<section class="panel"><div class="note">This module stores metadata records only. It does not move, rename or delete source files. Data is stored in this browser's local storage; it is not cloud-synced.</div>
+<h2>Register Metadata</h2><label>Record name</label><input id="name" autocomplete="off"><label>File size in bytes</label><input id="size" type="number" min="0"><label>Type / category</label><input id="type" placeholder="pdf, image, document..."><label>Notes</label><input id="notes"><div class="actions"><button onclick="add()">Register Metadata</button></div></section>
+<section class="panel"><h2>Data tools</h2><label for="jsonFile">Select a JSON backup file</label><input id="jsonFile" type="file" accept=".json,application/json">
+<div class="actions">
+<button class="secondary" onclick="validateSelected()">Validate JSON</button>
+<button class="good" onclick="importSelected()">Import JSON (merge)</button>
+<button class="secondary" onclick="restoreSelected()">Restore Backup (replace)</button>
+<button onclick="exportData()">Export JSON</button>
+<button class="secondary" onclick="reviewDuplicates()">Review Duplicates</button>
+<button class="secondary" onclick="showAll()">Show All Records</button>
+</div><div id="status" class="status" role="status" aria-live="polite">Choose a JSON file to validate, import or restore a backup.</div></section>
+<section class="panel"><h2>Registered Records</h2><div class="stats" id="stats"></div><div id="list"></div></section>
+</main><footer>FH NETWORK · LOCAL BROWSER STORAGE · HUMAN APPROVAL FIRST</footer>
+<script>"use strict";
+const KEY="FH_DATA_MANAGEMENT_V1";let db;let currentView="all";let lastValidated=null;
+function emptyDb(){return {records:[],logs:[]}}
+try{db=JSON.parse(localStorage.getItem(KEY))||emptyDb();if(!Array.isArray(db.records)||!Array.isArray(db.logs))db=emptyDb()}catch(e){db=emptyDb()}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){alert("Storage unavailable.")}}
-function add(){const n=document.getElementById("name").value.trim();if(!n){alert("Enter a record name.");return}const z=Math.max(0,Number(document.getElementById("size").value)||0),t=document.getElementById("type").value.trim()||"OTHER";const dup=db.records.find(x=>x.name.toLowerCase()===n.toLowerCase()&&Number(x.size)===z);const r={id:"FH-DATA-"+Date.now(),name:n,size:z,type:t,notes:document.getElementById("notes").value.trim(),modified:new Date().toISOString(),registered:new Date().toLocaleString(),duplicateOf:dup?dup.id:null};db.records.unshift(r);db.logs.unshift({action:"REGISTERED",id:r.id,time:r.registered});document.getElementById("name").value=document.getElementById("size").value=document.getElementById("type").value=document.getElementById("notes").value="";save()}
-function render(){document.getElementById("list").innerHTML=db.records.map(r=>'<div class="item"><b>'+esc(r.name)+'</b> · '+esc(r.type)+' · '+Number(r.size||0)+' bytes<br><small>'+esc(r.registered)+' · '+(r.duplicateOf?"Possible duplicate of "+esc(r.duplicateOf):"No exact duplicate detected")+'</small><p>'+esc(r.notes)+'</p></div>').join("")||'<p class="muted">No records registered.</p>'}
-function exportData(){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="FH-Data-Management-Backup.json";a.click();URL.revokeObjectURL(u)}
-render();</script></body></html>
+function status(msg,type=""){const el=document.getElementById("status");el.textContent=msg;el.className="status"+(type?" "+type:"")}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));render();return true}catch(e){status("Storage unavailable. Your changes were not saved.","error");return false}}
+function add(){const n=document.getElementById("name").value.trim();if(!n){status("Enter a record name before registering.","error");return}
+const raw=document.getElementById("size").value;if(raw!==""&&(!Number.isFinite(Number(raw))||Number(raw)<0)){status("File size must be a non-negative number.","error");return}
+const z=Math.max(0,Number(raw)||0),t=document.getElementById("type").value.trim()||"OTHER";
+const dup=db.records.find(x=>String(x.name).toLowerCase()===n.toLowerCase()&&Number(x.size)===z);
+const r={id:"FH-DATA-"+Date.now(),name:n,size:z,type:t,notes:document.getElementById("notes").value.trim(),modified:new Date().toISOString(),registered:new Date().toLocaleString(),duplicateOf:dup?dup.id:null};
+db.records.unshift(r);db.logs.unshift({action:"REGISTERED",id:r.id,time:r.registered});
+document.getElementById("name").value=document.getElementById("size").value=document.getElementById("type").value=document.getElementById("notes").value="";
+if(save())status(dup?"Record registered. Possible duplicate of "+dup.id:"Metadata record registered. No matching name-and-size record found.","ok")}
+function render(){const records=currentView==="duplicates"?db.records.filter(r=>r.duplicateOf):db.records;
+document.getElementById("stats").innerHTML='<div class="stat"><b>'+db.records.length+'</b><br><small>Total records</small></div><div class="stat"><b>'+db.records.filter(r=>r.duplicateOf).length+'</b><br><small>Possible duplicates</small></div><div class="stat"><b>'+db.logs.length+'</b><br><small>Log entries</small></div>';
+document.getElementById("list").innerHTML=records.map(r=>'<div class="item"><b>'+esc(r.name)+'</b> · '+esc(r.type)+' · '+Number(r.size||0)+' bytes<br><small>'+esc(r.registered)+' · '+(r.duplicateOf?"Possible duplicate of "+esc(r.duplicateOf):"No exact duplicate detected")+'</small><p>'+esc(r.notes)+'</p></div>').join("")||(currentView==="duplicates"?'<p class="muted">No possible duplicates found.</p>':'<p class="muted">No records registered.</p>')}
+function showAll(){currentView="all";render();status("Showing all registered records.","ok")}
+function reviewDuplicates(){currentView="duplicates";render();status("Showing records linked to a possible duplicate. No records were changed.","ok")}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="FH-Data-Management-Backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status("JSON backup exported.","ok")}
+function selectedFile(){const f=document.getElementById("jsonFile").files[0];if(!f){status("Select a JSON file first.","error");return null}return f}
+function parseBackup(text){let data;try{data=JSON.parse(text)}catch(e){throw new Error("The selected file is not valid JSON.")}
+if(!data||typeof data!=="object"||!Array.isArray(data.records))throw new Error('Invalid backup: a "records" array is required.');
+const records=data.records;for(let i=0;i<records.length;i++){const r=records[i];if(!r||typeof r!=="object"||typeof r.id!=="string"||!r.id.trim()||typeof r.name!=="string"||!r.name.trim()||!Number.isFinite(Number(r.size))||Number(r.size)<0||typeof r.type!=="string")throw new Error("Invalid record at position "+(i+1)+". Required: id, name, non-negative size and type.");}
+if(data.logs!==undefined&&!Array.isArray(data.logs))throw new Error('Invalid backup: "logs" must be an array.');return {records,logs:Array.isArray(data.logs)?data.logs:[]}}
+async function readSelected(){const f=selectedFile();if(!f)return null;try{return parseBackup(await f.text())}catch(e){status(e.message,"error");lastValidated=null;return null}}
+async function validateSelected(){const data=await readSelected();if(!data)return;lastValidated={name:document.getElementById("jsonFile").files[0].name,data};status("JSON is valid. "+data.records.length+" records and "+data.logs.length+" log entries found.","ok")}
+async function importSelected(){const data=await readSelected();if(!data)return;const ids=new Set(db.records.map(r=>r.id));const fresh=data.records.filter(r=>!ids.has(r.id));const skipped=data.records.length-fresh.length;db.records=[...fresh.map(r=>({...r})),...db.records];db.logs=[...data.logs.filter(l=>l&&typeof l==="object"),...db.logs];db.logs.unshift({action:"IMPORTED",id:"BATCH-"+Date.now(),time:new Date().toLocaleString(),details:"Imported "+fresh.length+" records; skipped "+skipped+" existing IDs."});if(save())status("Import complete. Added "+fresh.length+" records; skipped "+skipped+" records with IDs already present.","ok")}
+async function restoreSelected(){const data=await readSelected();if(!data)return;if(!confirm("Restore this backup by replacing the records currently stored in this browser? Export a backup of current data first if you need to keep it."))return;db={records:data.records.map(r=>({...r})),logs:[...data.logs.filter(l=>l&&typeof l==="object"),{action:"RESTORED",id:"BATCH-"+Date.now(),time:new Date().toLocaleString()}]};if(save())status("Backup restored. "+db.records.length+" records loaded from the selected file.","ok")}
+render();
+</script></body></html>
