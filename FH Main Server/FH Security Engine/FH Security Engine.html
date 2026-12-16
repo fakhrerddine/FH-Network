@@ -1,25 +1,122 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FH Security & Protection Engine V1.0</title><style>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FH Security & Protection Engine V1.1</title>
+<style>
 :root{--bg:#081426;--panel:#11243c;--panel2:#0b1b30;--gold:#d6b56d;--text:#e8edf5;--muted:#9eb0c5;--green:#55c99a;--red:#ed7777;--line:#29425e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
-header{padding:22px;background:#0d1d32;border-bottom:2px solid var(--gold)}h1,h2{color:var(--gold);margin:0 0 8px}
-header p{color:var(--muted);margin:0}.wrap{width:min(1050px,94%);margin:24px auto}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:18px;margin:15px 0}
+header{padding:22px;background:#0d1d32;border-bottom:2px solid var(--gold)}h1,h2{color:var(--gold);margin:0 0 8px}header p{color:var(--muted);margin:0}
+.wrap{width:min(1050px,94%);margin:24px auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:18px;margin:15px 0}
 label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}
 input,textarea,select{width:100%;padding:11px;background:#09182a;color:white;border:1px solid #38516c;border-radius:7px;margin:4px 0 10px;font:inherit}
 textarea{min-height:90px;resize:vertical}button,.btn{padding:10px 14px;margin:4px;border:0;border-radius:7px;background:var(--gold);color:#102039;font-weight:bold;cursor:pointer}
-button.secondary{background:#29445f;color:white}button.good{background:#277c60;color:white}button.bad{background:#743d49;color:white}
-.note{background:#302b1e;border:1px solid #65552e;color:#e9d69c;border-radius:8px;padding:12px;line-height:1.5}
+button.secondary{background:#29445f;color:white}button:disabled{opacity:.55;cursor:not-allowed}
+.note,.status{border-radius:8px;padding:12px;line-height:1.5;margin:10px 0}.note{background:#302b1e;border:1px solid #65552e;color:#e9d69c}
+.status{background:var(--panel2);border:1px solid var(--line);color:var(--muted)}.status.ok{border-color:#277c60;color:#9be0bd}.status.bad{border-color:#743d49;color:#ffb0b0}
 .item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:13px;margin:10px 0}
-.item p{white-space:pre-wrap;line-height:1.5}.muted,small{color:var(--muted)}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:var(--panel2);padding:12px;border-radius:8px;min-width:130px}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold)}
-a{color:var(--gold)}footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}
-</style></head><body><header><h1>FH Security & Protection Engine V1.0</h1><p>Security policies, event register and manual review</p></header><main class="wrap"><section class="panel"><div class="note">This prototype is not antivirus software. It does not scan files, monitor devices, block attacks or change system settings. It records policies and observations only.</div>
-<h2>Protection Principles</h2><ul><li>Keep original files unchanged.</li><li>Use least-privilege access.</li><li>Verify backups before recovery.</li><li>Require human approval for sensitive actions.</li><li>Record changes and review them.</li></ul></section>
-<section class="panel"><label>Security observation / event</label><textarea id="event"></textarea><button onclick="add()">Record Event</button><h2>Event History</h2><div id="list"></div></section></main><footer>FH NETWORK · LOCAL PROTOTYPE · HUMAN APPROVAL FIRST</footer><script>"use strict";const KEY="FH_SECURITY_V1_DATA";let db;try{db=JSON.parse(localStorage.getItem(KEY))||{events:[],policies:["Preserve originals","Manual approval required","Verify backups","Use least privilege"]}}catch(e){db={events:[],policies:[]}}
+.item p{white-space:pre-wrap;line-height:1.5}.muted,small{color:var(--muted)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:var(--panel2);padding:12px;border-radius:8px;min-width:130px}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}a{color:var(--gold)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><h1>FH Security & Protection Engine V1.1</h1><p>Security policies · Event register · Supabase cloud synchronization</p></header>
+<main class="wrap">
+<section class="panel">
+ <div class="note">This module records security observations and policies. It is not antivirus software and does not scan files, block attacks, monitor devices, or change system settings.</div>
+ <div id="cloudStatus" class="status">Checking FH Network account connection…</div>
+ <div class="stats"><div class="stat"><b id="eventCount">0</b><p class="muted">Security events</p></div><div class="stat"><b id="policyCount">0</b><p class="muted">Protection policies</p></div></div>
+ <h2>Protection Principles</h2><ul id="policyList"></ul>
+ <p class="muted">Existing local events are retained and merged with the cloud record. No event is deleted during synchronization.</p>
+</section>
+<section class="panel">
+ <h2>Record a Security Event</h2>
+ <label for="category">Category</label><select id="category"><option>SECURITY OBSERVATION</option><option>ACCESS REVIEW</option><option>DATA INTEGRITY</option><option>BACKUP REVIEW</option><option>NETWORK OBSERVATION</option><option>OTHER</option></select>
+ <label for="event">Observation / event details</label><textarea id="event" placeholder="Describe what was observed or reviewed…"></textarea>
+ <button id="saveButton" onclick="addEvent()">Save Security Event</button>
+ <button class="secondary" onclick="exportData()">Export Security JSON</button>
+</section>
+<section class="panel"><h2>Security Event History</h2><div id="list"></div></section>
+</main>
+<footer>FH NETWORK · SECURITY ENGINE V1.1 · HUMAN REVIEW FIRST</footer>
+<script>
+"use strict";
+const STORAGE_KEY="FH_SECURITY_V1_DATA";
+const SUPABASE_URL="https://mipqgnxifnbaltqwsmea.supabase.co";
+const SUPABASE_KEY="sb_publishable_cG84Z_7zhNzGocyZ8pqtPQ_uLApl7eZ";
+const EXPECTED_USER_ID="a000ddfe-df01-4423-89ed-694bc54f3fa1";
+const RECORD_TYPE="security";
+const DEFAULT_POLICIES=["Preserve original files","Use least-privilege access","Verify backups before recovery","Require human approval for sensitive actions","Record changes and review them"];
+let db={events:[],policies:DEFAULT_POLICIES.slice()},client=null,user=null,cloudRow=null,busy=false;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function add(){const v=document.getElementById("event").value.trim();if(!v){alert("Enter an observation.");return}db.events.unshift({event:v,time:new Date().toLocaleString(),status:"RECORDED"});document.getElementById("event").value="";save()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){alert("Storage unavailable.")}}
-function render(){document.getElementById("list").innerHTML=db.events.map(x=>'<div class="item"><b>'+esc(x.status)+'</b><p>'+esc(x.event)+'</p><small>'+esc(x.time)+'</small></div>').join("")||'<p class="muted">No events recorded.</p>'}
-render();</script></body></html>
+function status(message,kind=""){const el=document.getElementById("cloudStatus");el.textContent=message;el.className="status"+(kind?" "+kind:"");}
+function makeId(){return "FH-SEC-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);}
+function normalizeEvent(x){const item={...x};if(!item.id)item.id=makeId();if(!item.category)item.category=item.title||"LEGACY SECURITY EVENT";if(!item.details)item.details=item.event||item.observation||"";if(!item.createdAt)item.createdAt=item.time||new Date().toISOString();if(!item.status)item.status="RECORDED";return item;}
+function loadLocal(){
+ try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return {events:[],policies:DEFAULT_POLICIES.slice()};const value=JSON.parse(raw);
+  if(!value||typeof value!=="object"||Array.isArray(value))throw new Error("Invalid local security data.");
+  const events=Array.isArray(value.events)?value.events.map(normalizeEvent):[];
+  const policies=Array.isArray(value.policies)?value.policies:DEFAULT_POLICIES.slice();
+  return {...value,events,policies};
+ }catch(e){status("Local security data could not be read: "+e.message+". No existing data was overwritten.","bad");return null;}
+}
+function mergeEvents(first,second){const out=[],seen=new Set();for(const x of [...(first||[]),...(second||[])]){const item=normalizeEvent(x);const id=String(item.id);if(!seen.has(id)){seen.add(id);out.push(item);}}return out;}
+function render(){
+ const list=document.getElementById("list"),policies=document.getElementById("policyList");list.replaceChildren();policies.replaceChildren();
+ db.policies.forEach(p=>{const li=document.createElement("li");li.textContent=String(p);policies.append(li)});
+ db.events.slice().reverse().forEach(x=>{const card=document.createElement("article");card.className="item";const heading=document.createElement("b");heading.textContent=x.category||"SECURITY EVENT";const body=document.createElement("p");body.textContent=x.details||"";const meta=document.createElement("small");meta.textContent=(x.status||"RECORDED")+" · "+(x.createdAt||"Date unavailable");card.append(heading,body,meta);list.append(card)});
+ if(!db.events.length)list.textContent="No security events recorded.";
+ document.getElementById("eventCount").textContent=db.events.length;document.getElementById("policyCount").textContent=db.policies.length;
+}
+function saveLocal(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db));render();return true}catch(e){status("Browser save failed: "+e.message,"bad");return false;}}
+async function initCloud(){
+ try{
+  if(!window.supabase?.createClient){status("Supabase library unavailable. Local records remain available.","bad");return;}
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;
+  if(!sessionData.session?.user){status("Not signed in. Sign in through FH Network Dashboard, then reload this page.");return;}
+  user=sessionData.session.user;
+  if(String(user.id).toLowerCase()!==EXPECTED_USER_ID.toLowerCase())throw new Error("FH account identity mismatch. No cloud data was changed.");
+  await syncCloud(true);
+ }catch(e){status("Cloud connection unavailable: "+(e.message||String(e))+". Local records remain intact.","bad");}
+}
+async function syncCloud(initial=false){
+ if(!client||!user||busy)return false;busy=true;
+ try{
+  const local=loadLocal();if(!local)throw new Error("Local data validation failed; no cloud update was attempted.");
+  const {data:rows,error}=await client.from("fh_records").select("id,user_id,record_type,content,updated_at").eq("user_id",user.id).eq("record_type",RECORD_TYPE);
+  if(error)throw error;if(!rows||rows.length!==1)throw new Error("Expected exactly one existing security row. No row was created or overwritten.");
+  cloudRow=rows[0];if(!cloudRow.content||typeof cloudRow.content!=="object"||Array.isArray(cloudRow.content))throw new Error("Existing cloud security content is not a JSON object.");
+  const remote=cloudRow.content.fh_unified&&typeof cloudRow.content.fh_unified==="object"?cloudRow.content.fh_unified:{};
+  const remoteEvents=Array.isArray(remote.items)?remote.items:[];
+  db={...local,events:mergeEvents(remoteEvents,local.events),policies:Array.isArray(local.policies)?local.policies:(Array.isArray(remote.policies)?remote.policies:DEFAULT_POLICIES.slice())};
+  if(!saveLocal())throw new Error("Merged data could not be saved locally.");
+  const nextContent=JSON.parse(JSON.stringify(cloudRow.content));
+  const env=nextContent.fh_unified&&typeof nextContent.fh_unified==="object"&&!Array.isArray(nextContent.fh_unified)?nextContent.fh_unified:{};
+  env.items=mergeEvents(remoteEvents,db.events);
+  env.policies=Array.isArray(env.policies)?env.policies:db.policies.slice();
+  env.logs=Array.isArray(env.logs)?env.logs:[];
+  const known=new Set(env.logs.map(x=>String(x&&x.id||"")+"|"+String(x&&x.action||"")));
+  for(const item of db.events){const key=String(item.id)+"|SECURITY_EVENT_MIGRATED_OR_SYNCED";if(!known.has(key)&&!remoteEvents.some(x=>x&&x.id===item.id)){env.logs.push({action:"SECURITY_EVENT_MIGRATED_OR_SYNCED",id:item.id,detail:item.category||"",date:new Date().toISOString()});known.add(key);}}
+  nextContent.fh_unified=env;
+  const update=await client.from("fh_records").update({content:nextContent,updated_at:new Date().toISOString()}).eq("id",cloudRow.id).eq("user_id",user.id).eq("record_type",RECORD_TYPE).eq("updated_at",cloudRow.updated_at).select("id,updated_at").maybeSingle();
+  if(update.error)throw update.error;if(!update.data)throw new Error("Cloud record changed in another session. Refresh and retry; no concurrent data was overwritten.");
+  cloudRow={...cloudRow,content:nextContent,updated_at:update.data.updated_at};
+  status("CLOUD CONNECTED · Local security events merged and synchronized with FH Network.","ok");
+  return true;
+ }catch(e){status("Local records retained; cloud synchronization failed: "+(e.message||String(e)),"bad");return false;}
+ finally{busy=false;}
+}
+async function addEvent(){
+ const field=document.getElementById("event"),value=field.value.trim();if(!value)return alert("Enter an observation.");
+ if(busy)return;
+ const item={id:makeId(),category:document.getElementById("category").value,details:value,createdAt:new Date().toISOString(),status:"RECORDED"};
+ db.events.push(item);if(!saveLocal())return;field.value="";
+ if(client&&user){const ok=await syncCloud(false);if(!ok)status("Event saved locally and queued for later synchronization. Cloud sync needs attention.","bad");}
+ else status("Event saved in this browser. Sign in through FH Network Dashboard to synchronize it to the cloud.");
+}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="FH-Security-Backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+db=loadLocal()||{events:[],policies:DEFAULT_POLICIES.slice()};render();initCloud();
+</script></body></html>
