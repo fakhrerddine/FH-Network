@@ -177,6 +177,7 @@ const MODULE_ROUTES={
 };
 function openModuleEntry(name){
  if(name==='FH Auto Analysis'||name==='FH Smart Grouping Engine'){showPage('data');renderDataEngines();message(name+' cloud engine opened. Run its operation in the Cloud Engines panel.','info');return;}
+ if(name==='FH Dispatch Engine'){showPage('operations');renderDispatchHistory();message('FH Dispatch Engine cloud workflow opened. Connect the local agent, select files and confirm a verified copy.','info');return;}
  if(EMBEDDED_MODULES[name]){openEmbeddedModule(name);return;}
  if(name==='FH DOC'||name==='FH MEDIA'||name==='FH ARCHIVE'){showPage('storage');$('backupKind').value=name;message(name+' destination register opened. Save, edit and delete destination plans in the cloud list. File copying/moving is not performed by this register.','info');return;}
  const route=MODULE_ROUTES[name];
