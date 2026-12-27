@@ -64,3 +64,49 @@ func TestNodeIDRejectsInvalidKey(t *testing.T) {
 		t.Fatal("invalid public key should be rejected")
 	}
 }
+func TestVerifyRejectsInvalidLengths(t *testing.T) {
+	if Verify([]byte("short"), []byte("message"), []byte("signature")) {
+		t.Fatal("invalid public key should be rejected")
+	}
+
+	id, err := Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if Verify(id.PublicKey(), []byte("message"), []byte("short")) {
+		t.Fatal("invalid signature should be rejected")
+	}
+}
+
+func TestNilIdentity(t *testing.T) {
+	var id *Identity
+
+	if id.NodeID() != "" {
+		t.Fatal("nil identity should return empty NodeID")
+	}
+
+	if id.PublicKey() != nil {
+		t.Fatal("nil identity should return nil public key")
+	}
+
+	if _, err := id.Sign([]byte("message")); err == nil {
+		t.Fatal("nil identity should not sign messages")
+	}
+}
+
+func TestGenerateUniqueIdentities(t *testing.T) {
+	first, err := Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	second, err := Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if first.NodeID() == second.NodeID() {
+		t.Fatal("independent identities should have different NodeIDs")
+	}
+}
