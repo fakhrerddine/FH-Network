@@ -2,7 +2,9 @@ package handshake
 
 import (
 	"bytes"
+	"encoding/binary"
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -240,6 +242,121 @@ func TestVerifyRejectsPublicKeyMismatch(t *testing.T) {
 	}
 }
 
+// TestChallengeDigest will be restored from the original test.
+func TestSignChallengeRejectsZeroNonce(t *testing.T) {
+	_, responder := newTestIdentities(t)
+
+	challenge := Challenge{
+		Initiator: "initiator",
+		Responder: responder.NodeID(),
+		CreatedAt: time.Now().UTC(),
+	}
+
+	_, err := SignChallenge(responder, challenge)
+	if !errors.Is(err, ErrInvalidChallenge) {
+		t.Fatalf("expected invalid challenge, got: %v", err)
+	}
+}
+
+func TestVerifyRejectsFutureChallenge(t *testing.T) {
+	initiator, responder := newTestIdentities(t)
+	challenge := newTestChallenge(t, initiator, responder)
+	challenge.CreatedAt = time.Now().UTC().Add(MaxClockSkew + time.Minute)
+
+	response, err := SignChallenge(responder, challenge)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	verifier, err := NewVerifier(DefaultTTL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = verifier.Verify(challenge, response, responder.NodeID())
+	if !errors.Is(err, ErrInvalidChallenge) {
+		t.Fatalf("expected future challenge rejection, got: %v", err)
+	}
+}
+func TestVerifyRejectsCapacityExceeded(t *testing.T) {
+	initiator, responder := newTestIdentities(t)
+
+	verifier, err := NewVerifier(DefaultTTL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Fill the tracking map to its configured capacity.
+	for i := 0; i < MaxTrackedChallenges; i++ {
+		var nonce [NonceSize]byte
+		binary.BigEndian.PutUint64(nonce[:8], uint64(i+1))
+		verifier.used[nonce] = time.Now().Add(DefaultTTL)
+	}
+
+	challenge := newTestChallenge(t, initiator, responder)
+	response, err := SignChallenge(responder, challenge)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = verifier.Verify(challenge, response, responder.NodeID())
+	if !errors.Is(err, ErrVerifierCapacity) {
+		t.Fatalf("expected capacity error, got: %v", err)
+	}
+}
+
+func TestVerifyConcurrentReplay(t *testing.T) {
+	initiator, responder := newTestIdentities(t)
+	challenge := newTestChallenge(t, initiator, responder)
+
+	response, err := SignChallenge(responder, challenge)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	verifier, err := NewVerifier(DefaultTTL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const workers = 10
+
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	successes := 0
+	replays := 0
+
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+
+		go func() {
+			defer wg.Done()
+
+			err := verifier.Verify(challenge, response, responder.NodeID())
+
+			mu.Lock()
+			defer mu.Unlock()
+
+			if err == nil {
+				successes++
+			} else if errors.Is(err, ErrReplay) {
+				replays++
+			} else {
+				t.Errorf("unexpected verification result: %v", err)
+			}
+		}()
+	}
+
+	wg.Wait()
+
+	if successes != 1 {
+		t.Fatalf("expected exactly one success, got %d", successes)
+	}
+
+	if replays != workers-1 {
+		t.Fatalf("expected %d replay rejections, got %d", workers-1, replays)
+	}
+}
 func TestChallengeDigest(t *testing.T) {
 	a, b := newTestIdentities(t)
 	challenge := newTestChallenge(t, a, b)

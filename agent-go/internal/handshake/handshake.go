@@ -1,6 +1,7 @@
 package handshake
 
 import (
+	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/binary"
@@ -12,10 +13,12 @@ import (
 )
 
 const (
-	NonceSize     = 32
-	DefaultTTL    = 2 * time.Minute
-	MaxClockSkew  = 30 * time.Second
-	protocolLabel = "FH-NETWORK-PEER-HANDSHAKE-V1\x00"
+	NonceSize            = 32
+	DefaultTTL           = 2 * time.Minute
+	MaxClockSkew         = 30 * time.Second
+	MaxTrackedChallenges = 10000
+	MaxIdentityLength    = 256
+	protocolLabel        = "FH-NETWORK-PEER-HANDSHAKE-V1\x00"
 )
 
 var (
@@ -24,6 +27,7 @@ var (
 	ErrReplay           = errors.New("challenge already used")
 	ErrInvalidSignature = errors.New("invalid signature")
 	ErrIdentityMismatch = errors.New("identity mismatch")
+	ErrVerifierCapacity = errors.New("verifier challenge capacity reached")
 )
 
 type Challenge struct {
@@ -61,7 +65,7 @@ func NewVerifier(ttl time.Duration) (*Verifier, error) {
 func NewChallenge(initiator, responder string) (Challenge, error) {
 	var challenge Challenge
 
-	if initiator == "" || responder == "" || initiator == responder {
+	if !validIdentityPair(initiator, responder) {
 		return challenge, ErrInvalidChallenge
 	}
 
@@ -76,14 +80,33 @@ func NewChallenge(initiator, responder string) (Challenge, error) {
 	return challenge, nil
 }
 
+func validIdentityPair(initiator, responder string) bool {
+	return initiator != "" &&
+		responder != "" &&
+		initiator != responder &&
+		len(initiator) <= MaxIdentityLength &&
+		len(responder) <= MaxIdentityLength
+}
+
+func isZeroNonce(nonce [NonceSize]byte) bool {
+	var zero [NonceSize]byte
+	return nonce == zero
+}
+
 func (c Challenge) signingPayload() ([]byte, error) {
-	if c.Initiator == "" || c.Responder == "" ||
-		c.Initiator == c.Responder || c.CreatedAt.IsZero() {
+	if !validIdentityPair(c.Initiator, c.Responder) ||
+		c.CreatedAt.IsZero() ||
+		isZeroNonce(c.Nonce) {
 		return nil, ErrInvalidChallenge
 	}
 
 	created := c.CreatedAt.UTC().UnixNano()
-	payload := make([]byte, 0, len(protocolLabel)+NonceSize+16+len(c.Initiator)+len(c.Responder)+8)
+
+	payload := make(
+		[]byte,
+		0,
+		len(protocolLabel)+NonceSize+8+len(c.Initiator)+len(c.Responder)+8,
+	)
 
 	payload = append(payload, []byte(protocolLabel)...)
 	payload = append(payload, c.Nonce[:]...)
@@ -133,12 +156,17 @@ func SignChallenge(id *identity.Identity, challenge Challenge) (Response, error)
 	return response, nil
 }
 
-func (v *Verifier) Verify(challenge Challenge, response Response, expectedResponder string) error {
+func (v *Verifier) Verify(
+	challenge Challenge,
+	response Response,
+	expectedResponder string,
+) error {
 	if v == nil {
 		return errors.New("verifier is required")
 	}
 
-	if expectedResponder == "" || challenge.Responder != expectedResponder ||
+	if expectedResponder == "" ||
+		challenge.Responder != expectedResponder ||
 		response.NodeID != expectedResponder {
 		return ErrIdentityMismatch
 	}
@@ -148,13 +176,27 @@ func (v *Verifier) Verify(challenge Challenge, response Response, expectedRespon
 		return err
 	}
 
-	if len(response.PublicKey) == 0 || len(response.Signature) == 0 {
+	if len(response.PublicKey) != ed25519.PublicKeySize ||
+		len(response.Signature) != ed25519.SignatureSize {
 		return ErrInvalidSignature
 	}
 
 	nodeID, err := identity.NodeIDFromPublicKey(response.PublicKey)
 	if err != nil || nodeID != expectedResponder {
 		return ErrIdentityMismatch
+	}
+
+	// Reject challenges outside the allowed time window
+	// before performing signature verification.
+	now := v.now().UTC()
+	created := challenge.CreatedAt.UTC()
+
+	if created.After(now.Add(MaxClockSkew)) {
+		return ErrInvalidChallenge
+	}
+
+	if !now.Before(created.Add(v.ttl)) {
+		return ErrExpiredChallenge
 	}
 
 	if !identity.Verify(response.PublicKey, payload, response.Signature) {
@@ -164,17 +206,18 @@ func (v *Verifier) Verify(challenge Challenge, response Response, expectedRespon
 	v.mu.Lock()
 	defer v.mu.Unlock()
 
-	now := v.now().UTC()
-	created := challenge.CreatedAt.UTC()
+	// Recheck time after signature verification.
+	now = v.now().UTC()
 
 	if created.After(now.Add(MaxClockSkew)) {
 		return ErrInvalidChallenge
 	}
 
-	if now.Sub(created) > v.ttl {
+	if !now.Before(created.Add(v.ttl)) {
 		return ErrExpiredChallenge
 	}
 
+	// Remove expired entries before checking capacity.
 	for nonce, expiry := range v.used {
 		if !now.Before(expiry) {
 			delete(v.used, nonce)
@@ -183,6 +226,10 @@ func (v *Verifier) Verify(challenge Challenge, response Response, expectedRespon
 
 	if _, exists := v.used[challenge.Nonce]; exists {
 		return ErrReplay
+	}
+
+	if len(v.used) >= MaxTrackedChallenges {
+		return ErrVerifierCapacity
 	}
 
 	v.used[challenge.Nonce] = created.Add(v.ttl)
