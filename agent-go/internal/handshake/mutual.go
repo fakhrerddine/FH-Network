@@ -536,3 +536,97 @@ func VerifyMutualAck(
 
 	return nil
 }
+
+// MutualAckVerifier prevents a valid mutual ACK from being consumed twice.
+type MutualAckVerifier struct {
+	mu   sync.Mutex
+	used map[[sha256.Size]byte]time.Time
+	ttl  time.Duration
+	now  func() time.Time
+}
+
+// NewMutualAckVerifier creates a stateful ACK verifier.
+func NewMutualAckVerifier(ttl time.Duration) (*MutualAckVerifier, error) {
+	if ttl <= 0 {
+		return nil, errors.New("TTL must be positive")
+	}
+
+	return &MutualAckVerifier{
+		used: make(map[[sha256.Size]byte]time.Time),
+		ttl:  ttl,
+		now:  time.Now,
+	}, nil
+}
+
+// VerifyAndConsume verifies an ACK and accepts its session only once.
+func (v *MutualAckVerifier) VerifyAndConsume(
+	challenge MutualChallenge,
+	initiatorProof InitiatorProof,
+	ack MutualAck,
+	expectedInitiator string,
+	expectedResponder string,
+) error {
+	if v == nil || v.ttl <= 0 || v.now == nil {
+		return ErrMutualInvalidMessage
+	}
+
+	if err := VerifyMutualAck(
+		challenge,
+		initiatorProof,
+		ack,
+		expectedInitiator,
+		expectedResponder,
+	); err != nil {
+		return err
+	}
+
+	transcript, err := mutualTranscript(
+		challenge.Hello,
+		challenge.NonceB,
+	)
+	if err != nil {
+		return err
+	}
+
+	proofHash := sha256.Sum256(initiatorProof.Proof)
+
+	digestInput := make([]byte, 0, len(transcript)+len(proofHash)+32)
+	digestInput = append(digestInput, []byte(mutualProtocolLabel)...)
+	digestInput = append(digestInput, []byte("ACK-REPLAY")...)
+	digestInput = append(digestInput, transcript...)
+	digestInput = append(digestInput, proofHash[:]...)
+
+	digest := sha256.Sum256(digestInput)
+
+	v.mu.Lock()
+	defer v.mu.Unlock()
+
+	now := v.now()
+	expiresAt := challenge.Hello.CreatedAt.Add(v.ttl)
+
+	if !now.Before(expiresAt) {
+		return ErrMutualExpired
+	}
+
+	if v.used == nil {
+		v.used = make(map[[sha256.Size]byte]time.Time)
+	}
+
+	for key, expiry := range v.used {
+		if !now.Before(expiry) {
+			delete(v.used, key)
+		}
+	}
+
+	if _, exists := v.used[digest]; exists {
+		return ErrMutualReplay
+	}
+
+	if len(v.used) >= MaxTrackedChallenges {
+		return ErrMutualCapacity
+	}
+
+	v.used[digest] = expiresAt
+
+	return nil
+}
