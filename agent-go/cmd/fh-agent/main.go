@@ -17,7 +17,6 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/fakhrerddine/FH-Network/agent-go/internal/identity"
@@ -202,7 +201,7 @@ func run() error {
 	log.Println("No remote command execution or file operations are exposed.")
 
 	stop := make(chan os.Signal, 1)
-	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	signal.Notify(stop, os.Interrupt)
 	defer signal.Stop(stop)
 	go func() {
 		<-stop
