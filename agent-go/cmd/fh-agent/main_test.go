@@ -5,7 +5,10 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+
+	"github.com/fakhrerddine/FH-Network/agent-go/internal/identity"
 	"testing"
 )
 
@@ -34,7 +37,7 @@ func TestLoadOrCreateIdentityPersistsNodeID(t *testing.T) {
 
 func TestLoadOrCreateIdentityDoesNotReplaceCorruptFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "corrupt.fhid")
-	if err := writeFileForTest(path, []byte("not-an-identity")); err != nil {
+	if err := os.WriteFile(path, []byte("not-an-identity"), 0600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -44,7 +47,7 @@ func TestLoadOrCreateIdentityDoesNotReplaceCorruptFile(t *testing.T) {
 }
 
 func TestStatusRequiresPairingToken(t *testing.T) {
-	id, err := generateTestIdentity()
+	id, err := identity.Generate()
 	if err != nil {
 		t.Fatal(err)
 	}
