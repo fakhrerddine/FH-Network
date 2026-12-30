@@ -58,13 +58,13 @@ func TestTamperedCiphertextAndAADRejected(t *testing.T) {
 
 func TestOfferAndResponseTamperingRejected(t *testing.T) {
 	a, b := testIdentities(t)
-	i, offer, err := NewInitiator(a, b.NodeID()); if err != nil { t.Fatal(err) }
+	_, offer, err := NewInitiator(a, b.NodeID()); if err != nil { t.Fatal(err) }
 	offer.EphemeralKey[0] ^= 1
 	if _, _, err := Accept(b, offer, a.PublicKey()); !errors.Is(err, ErrSignature) { t.Fatalf("expected offer signature error, got %v", err) }
-	_, offer, err = NewInitiator(a, b.NodeID()); if err != nil { t.Fatal(err) }
+	i, offer, err := NewInitiator(a, b.NodeID()); if err != nil { t.Fatal(err) }
 	_, response, err := Accept(b, offer, a.PublicKey()); if err != nil { t.Fatal(err) }
 	response.ResponderEphemeral[0] ^= 1
-	if _, err := i.Complete(response, b.PublicKey()); err == nil { t.Fatal("tampered response accepted") }
+	if _, err := i.Complete(response, b.PublicKey()); !errors.Is(err, ErrSignature) { t.Fatalf("expected response signature error, got %v", err) }
 }
 
 func TestWrongPeerKeyRejected(t *testing.T) {
