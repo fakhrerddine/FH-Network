@@ -3,6 +3,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -88,5 +89,61 @@ func TestAgentRejectsUnapprovedOrigin(t *testing.T) {
 
 	if response.Code != http.StatusForbidden {
 		t.Fatalf("expected 403 for unapproved origin, got %d", response.Code)
+	}
+}
+
+func TestStableV1HealthContract(t *testing.T) {
+	id, err := identity.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := &agent{identity: id, token: "test-token"}
+	request := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	request.Header.Set("Origin", allowedOrigin)
+	response := httptest.NewRecorder()
+	a.routes().ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", response.Code, response.Body.String())
+	}
+	var got map[string]any
+	if err := json.NewDecoder(response.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if got["agent"] != agentID || got["display_name"] != agentDisplayName || got["api_version"] != apiVersion {
+		t.Fatalf("health response does not match stable V1 contract: %#v", got)
+	}
+}
+
+func TestStableV1StatusContract(t *testing.T) {
+	id, err := identity.Generate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := &agent{identity: id, token: "test-token"}
+	request := httptest.NewRequest(http.MethodGet, "/v1/status", nil)
+	request.Header.Set("Origin", allowedOrigin)
+	request.Header.Set("Authorization", "Bearer test-token")
+	response := httptest.NewRecorder()
+	a.routes().ServeHTTP(response, request)
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", response.Code, response.Body.String())
+	}
+	var got statusResponse
+	if err := json.NewDecoder(response.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if !got.OK || got.Agent != agentID || got.DisplayName != agentDisplayName || got.APIVersion != apiVersion {
+		t.Fatalf("status identity fields do not match stable V1 contract: %#v", got)
+	}
+	if got.State != "RUNNING" || got.Role != "peer" || got.OS == "" || got.Architecture == "" {
+		t.Fatalf("status runtime fields are incomplete: %#v", got)
+	}
+	if got.NodeID != id.NodeID() || got.NetworkStatus != "NOT_CONNECTED" {
+		t.Fatalf("status identity/network fields are incorrect: %#v", got)
+	}
+	if len(got.Capabilities) != 3 || got.Capabilities[0] != "status.read" {
+		t.Fatalf("unexpected capabilities: %#v", got.Capabilities)
 	}
 }
