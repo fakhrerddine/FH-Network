@@ -202,7 +202,6 @@ func (i *Initiator) Complete(response Response, responderPublicKey []byte) (*Ses
 	i.mu.Lock()
 	defer i.mu.Unlock()
 	if i.used { return nil, ErrClosed }
-	i.used = true
 	if response.Initiator != i.local.NodeID() || response.Responder != i.peerID ||
 		response.Version != ProtocolVersion || response.OfferNonce != i.offer.Nonce ||
 		!equalBytes(response.InitiatorEphemeral, i.offer.EphemeralKey) {
@@ -215,15 +214,20 @@ func (i *Initiator) Complete(response Response, responderPublicKey []byte) (*Ses
 	if len(response.Signature) != 64 || !identity.Verify(responderPublicKey, payload, response.Signature) {
 		return nil, ErrSignature
 	}
-	if response.CreatedAt.After(time.Now().Add(30*time.Second)) ||
-		!time.Now().Before(i.offer.CreatedAt.Add(DefaultOfferTTL)) { return nil, ErrExpiredOffer }
+	now := time.Now()
+	if response.CreatedAt.IsZero() || response.CreatedAt.After(now.Add(30*time.Second)) ||
+		!now.Before(response.CreatedAt.Add(DefaultOfferTTL)) ||
+		!now.Before(i.offer.CreatedAt.Add(DefaultOfferTTL)) { return nil, ErrExpiredOffer }
 	curve := ecdh.X25519()
 	peerEphemeral, err := curve.NewPublicKey(response.ResponderEphemeral)
 	if err != nil { return nil, ErrInvalidOffer }
 	shared, err := i.private.ECDH(peerEphemeral)
 	if err != nil { return nil, err }
 	defer clear(shared)
-	return newSession(shared, payload, true)
+	session, err := newSession(shared, payload, true)
+	if err != nil { return nil, err }
+	i.used = true
+	return session, nil
 }
 
 func equalBytes(a, b []byte) bool {
@@ -305,10 +309,10 @@ func (s *Session) Encrypt(plaintext, aad []byte) (Frame, error) {
 // Decrypt authenticates a frame and rejects replayed or out-of-order sequence numbers.
 func (s *Session) Decrypt(frame Frame, aad []byte) ([]byte, error) {
 	if s == nil { return nil, ErrClosed }
-	if len(frame.Ciphertext) > MaxMessageSize+s.recv.Overhead() { return nil, ErrMessageTooLarge }
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.closed { return nil, ErrClosed }
+	if s.closed || s.recv == nil { return nil, ErrClosed }
+	if len(frame.Ciphertext) > MaxMessageSize+s.recv.Overhead() { return nil, ErrMessageTooLarge }
 	if frame.Sequence != s.recvSeq || s.recvSeq == ^uint64(0) { return nil, ErrSequence }
 	plain, err := s.recv.Open(nil, frameNonce(s.recvPrefix, frame.Sequence), frame.Ciphertext, frameAAD(frame.Sequence, aad))
 	if err != nil { return nil, errors.New("secure-channel authentication failed") }
