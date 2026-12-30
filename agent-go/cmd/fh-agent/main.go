@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"runtime"
 	"os/signal"
 	"path/filepath"
 	"strings"
@@ -26,20 +27,30 @@ const (
 	agentHost       = "127.0.0.1"
 	agentPort       = "8766"
 	agentVersion    = "0.3.0"
+	apiVersion      = "1.0"
+	agentID         = "fh-go-agent"
+	agentDisplayName = "FH Go Local Agent"
 	allowedOrigin   = "https://fakhrerddine.github.io"
 	identityFile    = "go-agent-identity.fhid"
 	maxHeaderBytes  = 16 * 1024
 )
 
 type statusResponse struct {
-	OK             bool   `json:"ok"`
-	Agent          string `json:"agent"`
-	Version        string `json:"version"`
-	NodeID         string `json:"node_id"`
-	PublicKey      string `json:"public_key"`
-	IdentitySource string `json:"identity_source"`
-	NetworkStatus  string `json:"network_status"`
-	ListenAddress  string `json:"listen_address"`
+	OK             bool     `json:"ok"`
+	Agent          string   `json:"agent"`
+	DisplayName    string   `json:"display_name"`
+	Version        string   `json:"version"`
+	APIVersion     string   `json:"api_version"`
+	State          string   `json:"state"`
+	Role           string   `json:"role"`
+	OS             string   `json:"os"`
+	Architecture   string   `json:"architecture"`
+	NodeID         string   `json:"node_id"`
+	PublicKey      string   `json:"public_key"`
+	IdentitySource string   `json:"identity_source"`
+	NetworkStatus  string   `json:"network_status"`
+	ListenAddress  string   `json:"listen_address"`
+	Capabilities   []string `json:"capabilities"`
 }
 
 type agent struct {
@@ -137,7 +148,7 @@ func (a *agent) routes() http.Handler {
 			return
 		}
 		a.writeJSON(w, http.StatusOK, map[string]any{
-			"ok": true, "agent": "FH Go Local Agent", "version": agentVersion,
+			"ok": true, "agent": agentID, "display_name": agentDisplayName, "version": agentVersion, "api_version": apiVersion,
 		})
 	})
 	mux.HandleFunc("/v1/status", func(w http.ResponseWriter, r *http.Request) {
@@ -150,12 +161,15 @@ func (a *agent) routes() http.Handler {
 			return
 		}
 		a.writeJSON(w, http.StatusOK, statusResponse{
-			OK: true, Agent: "FH Go Local Agent", Version: agentVersion,
+			OK: true, Agent: agentID, DisplayName: agentDisplayName, Version: agentVersion,
+			APIVersion: apiVersion, State: "RUNNING", Role: "peer",
+			OS: runtime.GOOS, Architecture: runtime.GOARCH,
 			NodeID: a.identity.NodeID(),
 			PublicKey: hex.EncodeToString(a.identity.PublicKey()),
 			IdentitySource: "windows-dpapi",
 			NetworkStatus: "NOT_CONNECTED",
 			ListenAddress: net.JoinHostPort(agentHost, agentPort),
+			Capabilities: []string{"status.read", "identity.ed25519", "identity.dpapi"},
 		})
 	})
 	return a.cors(mux)
