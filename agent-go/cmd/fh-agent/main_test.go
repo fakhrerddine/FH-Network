@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"testing"
 
 	"github.com/fakhrerddine/FH-Network/agent-go/internal/identity"
-	"testing"
 )
 
 func TestLoadOrCreateIdentityPersistsNodeID(t *testing.T) {
@@ -75,7 +75,7 @@ func TestStatusRequiresPairingToken(t *testing.T) {
 }
 
 func TestAgentRejectsUnapprovedOrigin(t *testing.T) {
-	id, err := generateTestIdentity()
+	id, err := identity.Generate()
 	if err != nil {
 		t.Fatal(err)
 	}
