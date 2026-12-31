@@ -38,7 +38,28 @@ func connectedSessions(t *testing.T) (*Session, *Session) {
 	}
 	return initiated, responder
 }
+func TestNewInitiatorReturnsIndependentOffer(t *testing.T) {
+	a, b := testIdentities(t)
 
+	initiator, offer, err := NewInitiator(a, b.NodeID())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	originalEphemeral := append([]byte(nil), initiator.offer.EphemeralKey...)
+	originalSignature := append([]byte(nil), initiator.offer.Signature...)
+
+	offer.EphemeralKey[0] ^= 0xff
+	offer.Signature[0] ^= 0xff
+
+	if !bytes.Equal(initiator.offer.EphemeralKey, originalEphemeral) {
+		t.Fatal("returned offer shares its ephemeral key with the internal offer")
+	}
+
+	if !bytes.Equal(initiator.offer.Signature, originalSignature) {
+		t.Fatal("returned offer shares its signature with the internal offer")
+	}
+}
 func TestBidirectionalEncryptedExchange(t *testing.T) {
 	a, b := connectedSessions(t)
 	defer a.Close()

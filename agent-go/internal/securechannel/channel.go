@@ -132,6 +132,12 @@ func responsePayload(r Response) ([]byte, error) {
 	return append(b, ts[:]...), nil
 }
 
+func cloneOffer(o Offer) Offer {
+	o.EphemeralKey = append([]byte(nil), o.EphemeralKey...)
+	o.Signature = append([]byte(nil), o.Signature...)
+	return o
+}
+
 func NewInitiator(local *identity.Identity, peerID string) (*Initiator, Offer, error) {
 	if local == nil || local.NodeID() == "" || peerID == "" || peerID == local.NodeID() {
 		return nil, Offer{}, ErrPeerIdentity
@@ -154,7 +160,9 @@ func NewInitiator(local *identity.Identity, peerID string) (*Initiator, Offer, e
 	if err != nil {
 		return nil, Offer{}, err
 	}
-	return &Initiator{local: local, peerID: peerID, private: private, offer: o}, o, nil
+	storedOffer := cloneOffer(o)
+	returnedOffer := cloneOffer(o)
+	return &Initiator{local: local, peerID: peerID, private: private, offer: storedOffer}, returnedOffer, nil
 }
 
 func verifyOffer(o Offer, expectedInitiator, expectedResponder string, now time.Time) error {
